@@ -1,0 +1,1775 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>内定・労働条件比較アプリ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f4f6f8; --surface:#fff; --surface-alt:#e8edf3; --text:#1b2a4a; --dim:#5b6b82;
+  --border:#d5dde7; --accent:#1b2a4a; --on-accent:#fff; --stamp:#c73e2e; --good:#0f766e;
+  --warn:#b45309; --navy:#1b2a4a; --gold:#f0b429; --radius:12px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1420;--surface:#16202f;--surface-alt:#1e2c40;--text:#e8edf3;--dim:#9db0c6;
+  --border:#2b3d55;--accent:#e8edf3;--on-accent:#16202f;--stamp:#e0654f;--good:#2dd4bf;--warn:#fbbf24;}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+.mincho{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif}
+.tnum{font-variant-numeric:tabular-nums}
+main{max-width:72rem;margin:0 auto;padding:1rem 1rem 7rem}
+@media(min-width:640px){main{padding:1.25rem 1.5rem 7rem}}
+.rule-double{border-top:3px double var(--text);padding-top:1rem}
+.stamp{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--stamp);
+  color:var(--stamp);border-radius:4px;padding:2px 8px;font-weight:700;letter-spacing:.08em;
+  transform:rotate(-2deg);background:color-mix(in srgb,var(--stamp) 6%,transparent);white-space:nowrap}
+.stamp-dim{border-color:var(--dim);color:var(--dim);background:transparent;transform:none}
+
+/* hero */
+.hero{background:var(--navy);color:#fff;border-radius:1rem;overflow:hidden;box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.hero-intro{padding:1.5rem 1.25rem 1.25rem}
+@media(min-width:640px){.hero-intro{padding:2rem 1.5rem 1.5rem}}
+.kicker{font-size:.75rem;font-weight:700;letter-spacing:.18em;color:rgb(255 255 255/.7);margin:0}
+.hero h1{font-size:clamp(1.7rem,6vw,2.5rem);line-height:1.25;margin:.5rem 0 0}
+.hero .lead{margin:.75rem 0 0;max-width:42rem;font-size:.925rem;line-height:1.75;color:rgb(255 255 255/.88)}
+.demo-note{display:inline-block;margin-top:1rem;border:1px solid rgb(255 255 255/.4);border-radius:999px;
+  padding:.35rem .8rem;font-size:.8rem;font-weight:600;color:#fff}
+.hero-stats{display:grid;border-top:1px solid rgb(255 255 255/.15)}
+@media(min-width:640px){.hero-stats{grid-template-columns:1fr 1fr}}
+.hero-stat{padding:1.1rem 1.25rem}
+@media(min-width:640px){.hero-stat{padding:1.25rem 1.5rem}}
+.hero-stat+.hero-stat{border-top:1px solid rgb(255 255 255/.15)}
+@media(min-width:640px){.hero-stat+.hero-stat{border-top:0;border-left:1px solid rgb(255 255 255/.15)}}
+.hero-stat .label{font-size:.75rem;font-weight:700;letter-spacing:.14em;color:rgb(255 255 255/.7);margin:0}
+.hero-stat .big{font-size:clamp(1.6rem,5.5vw,2.4rem);font-weight:700;line-height:1.15;margin:.4rem 0 0}
+.hero-stat .sub{margin:.45rem 0 0;font-size:.875rem;color:rgb(255 255 255/.85);line-height:1.6}
+.gold{color:var(--gold)}
+
+/* toolbar */
+.toolbar{margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:.375rem}
+.chip{border:0;border-radius:999px;padding:.45rem .8rem;font-size:.875rem;font-weight:600;
+  background:var(--surface);color:var(--dim);box-shadow:inset 0 0 0 1px var(--border)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.toolbar-right{margin-left:auto;display:flex;gap:.5rem;flex-wrap:wrap}
+.select,.btn{background:var(--surface);border:0;box-shadow:inset 0 0 0 1px var(--border);
+  border-radius:.6rem;padding:.45rem .8rem;font-size:.875rem;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:.4rem}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.panel{margin-top:.75rem;background:var(--surface);border-radius:1rem;padding:1.25rem;
+  box-shadow:inset 0 0 0 1px var(--border)}
+.panel h2{margin:0;font-size:1.125rem}
+.panel p{margin:.4rem 0 0;font-size:.875rem;color:var(--dim);line-height:1.7}
+.weights{display:grid;gap:.75rem 2rem;margin-top:1rem}
+@media(min-width:640px){.weights{grid-template-columns:1fr 1fr}}
+.weight-row{display:flex;align-items:center;gap:.75rem}
+.weight-row label{width:6rem;flex-shrink:0;font-size:.875rem;font-weight:600}
+.weight-row input[type=range]{flex:1;min-width:0;accent-color:var(--stamp);height:2.25rem}
+.weight-row output{width:1.5rem;text-align:right;font-weight:700}
+.notice{margin-top:.75rem;background:var(--surface-alt);border-radius:.6rem;padding:.6rem .8rem;font-size:.875rem}
+.notice:empty{display:none}
+
+/* cards */
+.cards{margin-top:1.25rem;display:grid;gap:1rem}
+@media(min-width:768px){.cards{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border-radius:1rem;padding:1.25rem;box-shadow:inset 0 0 0 1px var(--border)}
+.card.in-compare{box-shadow:inset 0 0 0 2px var(--good)}
+.card.declined{opacity:.6}
+.card-head{display:flex;align-items:flex-start;gap:.75rem}
+.card-head .grow{flex:1;min-width:0}
+.card h3{margin:0;font-size:1.2rem;line-height:1.35;overflow-wrap:anywhere}
+.card .sub{margin:.15rem 0 0;font-size:.875rem;color:var(--dim)}
+.score-row{margin-top:.8rem;display:flex;align-items:center;gap:.75rem}
+.score-num{font-size:1.8rem;font-weight:700;line-height:1}
+.score-num small{font-size:.75rem;font-weight:400;color:var(--dim);margin-left:.25rem}
+.bar{flex:1;height:.5rem;border-radius:999px;background:var(--surface-alt);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--good);border-radius:999px;transition:width .3s}
+.top-badge{font-size:.75rem;font-weight:700;color:var(--warn);white-space:nowrap}
+.figures{margin:1rem 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:.8rem 0}
+.figures dt{font-size:.72rem;color:var(--dim)}
+.figures dd{margin:.15rem 0 0;font-weight:700;overflow-wrap:anywhere}
+.meta{margin-top:.75rem;display:grid;gap:.3rem;font-size:.875rem;line-height:1.6}
+.meta p{margin:0}
+.meta .dim{color:var(--dim)}
+.meta .urgent{color:var(--stamp);font-weight:600}
+.pros b{color:var(--good)} .cons b{color:var(--stamp)}
+.card-actions{margin-top:1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.compare-btn{border:0;border-radius:.6rem;padding:.55rem .8rem;font-size:.875rem;font-weight:700;
+  background:var(--surface-alt);color:var(--text)}
+.compare-btn[aria-pressed="true"]{background:var(--good);color:#fff}
+@media(prefers-color-scheme:dark){.compare-btn[aria-pressed="true"]{color:#0d1420}}
+.icon-btn{margin-left:auto;background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border);
+  border-radius:.6rem;padding:.55rem .7rem;color:var(--dim);font-size:.875rem}
+.confirm{margin-top:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;
+  background:var(--surface-alt);border-radius:.6rem;padding:.75rem;font-size:.875rem}
+.danger{border:0;border-radius:.6rem;padding:.5rem .8rem;font-weight:700;background:var(--stamp);color:#fff}
+.empty-msg{padding:2.5rem 0;text-align:center;color:var(--dim)}
+.empty-box{grid-column:1/-1;background:var(--surface);border-radius:1rem;padding:2rem 1.25rem;
+  text-align:center;box-shadow:inset 0 0 0 1px var(--border)}
+.empty-box h3{margin:0;font-size:1.15rem}
+.empty-box p{margin:.5rem auto 0;max-width:34rem;font-size:.9rem;line-height:1.75;color:var(--dim)}
+.empty-actions{margin-top:1.1rem;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.empty-actions .primary{border:0;border-radius:999px;background:var(--stamp);color:#fff;
+  padding:.7rem 1.2rem;font-weight:700}
+.empty-actions .secondary{border:0;border-radius:999px;background:var(--surface-alt);color:var(--text);
+  padding:.7rem 1.2rem;font-weight:700}
+
+/* compare */
+section.block{margin-top:2.5rem}
+section.block>h2{margin:0;font-size:1.25rem}
+.compare-grid{margin-top:1rem;display:grid;gap:1rem}
+@media(min-width:1024px){.compare-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+.box{background:var(--surface);border-radius:1rem;padding:1rem;box-shadow:inset 0 0 0 1px var(--border)}
+.box h3{margin:0;font-size:1rem}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin-top:.5rem;font-size:.875rem}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.dot{width:.65rem;height:.65rem;border-radius:50%;flex-shrink:0}
+.radar-wrap{display:flex;justify-content:center;padding:.5rem 0}
+.radar-wrap svg{width:min(100%,340px);height:auto}
+.formula{font-size:.75rem;line-height:1.7;color:var(--dim);margin:.25rem 0 0}
+.cmp-head,.cmp-row{display:grid;gap:.5rem 1rem}
+.cmp-head{border-bottom:2px solid var(--text);padding-bottom:.7rem}
+.cmp-company{font-weight:700;overflow-wrap:anywhere}
+.cmp-company .total{display:block;font-size:.75rem;font-weight:400;color:var(--dim);margin-top:.15rem}
+.cmp-group{background:var(--surface-alt);border-radius:.4rem;padding:.35rem .6rem;margin-top:.9rem;
+  font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--dim)}
+.cmp-row{padding:.65rem 0;border-bottom:1px solid var(--border);align-items:start}
+.cmp-row:last-child{border-bottom:0}
+.cmp-label{font-size:.8rem;font-weight:600;color:var(--dim)}
+.cmp-cell{font-size:.9rem;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.cmp-cell .who{display:block;font-size:.7rem;color:var(--dim);font-weight:600}
+.cmp-cell.best{font-weight:700;color:var(--good)}
+.cmp-cell.best .mark{color:var(--stamp);margin-right:.25rem}
+.best-note{margin-top:.5rem;font-size:.75rem;color:var(--dim)}
+@media(max-width:639px){
+  .cmp-head{display:none}
+  .cmp-row{grid-template-columns:1fr 1fr}
+  .cmp-label{grid-column:1/-1}
+}
+@media(min-width:640px){
+  .cmp-cell .who{display:none}
+}
+
+/* checklist */
+.checks{margin-top:1rem;display:grid;gap:.75rem}
+@media(min-width:640px){.checks{grid-template-columns:1fr 1fr}}
+@media(min-width:1024px){.checks{grid-template-columns:repeat(3,1fr)}}
+.check{background:var(--surface);border-radius:.8rem;padding:1rem;box-shadow:inset 0 0 0 1px var(--border)}
+.check .num{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--stamp)}
+.check h3{margin:.3rem 0 0;font-size:1rem}
+.check p{margin:.3rem 0 0;font-size:.875rem;line-height:1.7;color:var(--dim)}
+
+/* fab + modal */
+.fab-wrap{position:fixed;left:0;right:0;bottom:0;pointer-events:none;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.fab-inner{max-width:72rem;margin:0 auto;padding:0 1rem 1rem;display:flex;justify-content:flex-end;gap:.5rem}
+@media(min-width:640px){.fab-inner{padding:0 1.5rem 1rem}}
+.fab{pointer-events:auto;border:0;border-radius:999px;background:var(--stamp);color:#fff;
+  padding:.85rem 1.3rem;font-weight:700;box-shadow:0 8px 20px rgb(0 0 0/.25)}
+.fab.secondary{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1px var(--border),0 8px 20px rgb(0 0 0/.15)}
+.overlay{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.5);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.overlay{align-items:center;padding:1rem}}
+.sheet{background:var(--surface);width:100%;max-width:42rem;max-height:92dvh;overflow-y:auto;
+  border-radius:1rem 1rem 0 0;padding:1.25rem;
+  padding-bottom:calc(1.25rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:640px){.sheet{border-radius:1rem;padding:1.5rem}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.sheet h2{margin:0;font-size:1.25rem}
+.close-btn{background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border);border-radius:.6rem;
+  width:2.5rem;height:2.5rem;font-size:1.05rem;line-height:1}
+.sheet .hint{margin:.35rem 0 0;font-size:.875rem;color:var(--dim)}
+fieldset{border:0;margin:1.4rem 0 0;padding:0}
+legend{font-weight:700;padding:0}
+.form-grid{display:grid;gap:.75rem;margin-top:.6rem}
+@media(min-width:640px){.form-grid.two{grid-template-columns:1fr 1fr}}
+.form-grid.cols2{grid-template-columns:1fr 1fr}
+.field{display:block}
+.field>span{display:block;margin-bottom:.3rem;font-size:.875rem;font-weight:600;color:var(--dim)}
+.field input,.field select,.field textarea{width:100%;background:var(--bg);border:0;
+  box-shadow:inset 0 0 0 1px var(--border);border-radius:.6rem;padding:.6rem .75rem}
+.field textarea{resize:vertical;line-height:1.6}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--good);outline-offset:0}
+.span2{grid-column:1/-1}
+.check-line{display:flex;align-items:center;gap:.6rem;margin-top:.8rem;font-size:.9rem;font-weight:600;min-height:2.25rem}
+.check-line input{width:1.25rem;height:1.25rem;accent-color:var(--good)}
+.rate-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.rate-row .name{font-size:.9rem;font-weight:600}
+.rate-btns{display:flex;gap:.25rem}
+.rate-btns button{width:2.4rem;height:2.4rem;border:0;border-radius:.55rem;font-weight:700;
+  background:var(--surface-alt);color:var(--dim)}
+.rate-btns button.on{background:var(--accent);color:var(--on-accent)}
+.form-error{margin-top:1rem;background:var(--surface-alt);border-radius:.6rem;padding:.7rem .8rem;
+  font-size:.875rem;font-weight:600;color:var(--stamp)}
+.form-error:empty{display:none}
+.form-actions{display:flex;gap:.5rem;margin-top:1.5rem}
+.submit{flex:1;border:0;border-radius:.8rem;background:var(--stamp);color:#fff;padding:.85rem 1.25rem;font-weight:700}
+.cancel{border:0;border-radius:.8rem;background:transparent;box-shadow:inset 0 0 0 1px var(--border);
+  padding:.85rem 1.25rem;font-weight:600}
+footer{margin-top:2.5rem;font-size:.8rem;line-height:1.8;color:var(--dim);text-align:center}
+
+/* data bar */
+.data-bar{margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.data-bar .data-label{font-size:.8rem;font-weight:700;color:var(--dim);margin-right:.15rem}
+
+/* auto import */
+.import-panel{margin-top:1.1rem;background:var(--surface-alt);border-radius:.9rem;padding:1rem}
+.import-panel h3{margin:0;font-size:1rem}
+.import-panel .import-lead{margin:.35rem 0 0;font-size:.875rem;line-height:1.7;color:var(--dim)}
+.import-tabs{margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.4rem}
+.import-tab{border:0;border-radius:999px;padding:.45rem .85rem;font-size:.875rem;font-weight:600;
+  background:var(--surface);color:var(--dim);box-shadow:inset 0 0 0 1px var(--border)}
+.import-tab[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.import-pane{margin-top:.9rem}
+.import-pane[hidden]{display:none}
+.import-row{display:flex;gap:.5rem}
+.import-row input{flex:1;min-width:0}
+.import-input{width:100%;background:var(--surface);border:0;box-shadow:inset 0 0 0 1px var(--border);
+  border-radius:.6rem;padding:.6rem .75rem}
+.import-input:focus{outline:2px solid var(--good);outline-offset:0}
+textarea.import-input{resize:vertical;line-height:1.6}
+.import-btn{flex-shrink:0;border:0;border-radius:.6rem;background:var(--navy);color:#fff;
+  padding:.55rem 1rem;font-weight:700}
+@media(prefers-color-scheme:dark){.import-btn{background:#e8edf3;color:#16202f}}
+.import-btn[disabled]{opacity:.5}
+.import-note{margin:.5rem 0 0;font-size:.8rem;line-height:1.65;color:var(--dim)}
+.import-error{margin-top:.75rem;background:var(--surface);border-radius:.6rem;padding:.65rem .8rem;
+  font-size:.875rem;font-weight:600;color:var(--stamp);line-height:1.65}
+.import-error:empty{display:none}
+.steps{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}
+@media(min-width:640px){.steps{grid-template-columns:repeat(3,1fr)}}
+.steps li{background:var(--surface);border-radius:.6rem;padding:.7rem .8rem;font-size:.875rem;
+  line-height:1.6;box-shadow:inset 0 0 0 1px var(--border)}
+.steps .n{font-weight:700;color:var(--stamp);margin-right:.3rem}
+.clip-btn{margin-top:.8rem;width:100%;border:0;border-radius:.8rem;background:var(--stamp);color:#fff;
+  padding:.8rem 1rem;font-weight:700}
+.clip-btn[disabled]{opacity:.5}
+.paste-label{display:block;margin-top:.9rem;margin-bottom:.35rem;font-size:.875rem;font-weight:600;color:var(--dim)}
+.setup{margin-top:1rem;background:var(--surface);border-radius:.8rem;padding:.9rem 1rem;
+  box-shadow:inset 0 0 0 1px var(--border)}
+.setup summary{font-weight:700;cursor:pointer;min-height:2.25rem;display:flex;align-items:center}
+.setup h4{margin:1rem 0 0;font-size:.925rem}
+.setup p,.setup ol{margin:.35rem 0 0;font-size:.875rem;line-height:1.7;color:var(--dim)}
+.setup ol{padding-left:1.3rem}
+.bookmarklet-btn{display:inline-flex;align-items:center;gap:.4rem;margin-top:.6rem;background:var(--navy);
+  color:#fff;text-decoration:none;border-radius:.6rem;padding:.65rem 1rem;font-weight:700}
+@media(prefers-color-scheme:dark){.bookmarklet-btn{background:#e8edf3;color:#16202f}}
+.copy-code-btn{margin-top:.8rem;border:0;border-radius:.6rem;background:var(--good);color:#fff;
+  padding:.6rem 1rem;font-weight:700}
+@media(prefers-color-scheme:dark){.copy-code-btn{color:#0d1420}}
+.code-box{margin-top:.6rem;width:100%;background:var(--bg);border:0;box-shadow:inset 0 0 0 1px var(--border);
+  border-radius:.6rem;padding:.6rem .75rem;font-size:.72rem;line-height:1.5;word-break:break-all;resize:vertical}
+.setup-note{font-weight:600;color:var(--warn)}
+.setup-note:empty{display:none}
+.extract-result{margin-top:1rem;background:var(--surface);border-radius:.8rem;padding:1rem;
+  box-shadow:inset 0 0 0 1px var(--border)}
+.extract-result .source{margin:0;font-size:.78rem;line-height:1.65;color:var(--dim);overflow-wrap:anywhere}
+.extract-result .found{margin:.35rem 0 0;font-size:.925rem;font-weight:700}
+.extract-list{margin:.4rem 0 0;padding:0;list-style:none}
+.extract-list li{padding:.55rem 0;border-bottom:1px solid var(--border)}
+.extract-list li:last-child{border-bottom:0}
+.extract-list label{display:flex;align-items:flex-start;gap:.6rem;cursor:pointer;min-height:2.25rem}
+.extract-list input[type=checkbox]{width:1.25rem;height:1.25rem;margin-top:.15rem;flex-shrink:0;accent-color:var(--good)}
+.extract-list .flabel{font-size:.875rem;color:var(--dim)}
+.extract-list .fvalue{font-weight:700;overflow-wrap:anywhere}
+.extract-list .overwrite{display:block;font-size:.78rem;color:var(--warn);line-height:1.6}
+.extract-list .evidence{display:block;font-size:.78rem;color:var(--dim);line-height:1.65;overflow-wrap:anywhere}
+.cautions{margin-top:.8rem;background:var(--surface-alt);border-radius:.6rem;padding:.75rem .9rem}
+.cautions p{margin:0;font-size:.875rem;font-weight:700;color:var(--warn)}
+.cautions ul{margin:.35rem 0 0;padding-left:1.2rem;font-size:.875rem;line-height:1.7}
+.apply-btn{margin-top:.9rem;width:100%;border:0;border-radius:.8rem;background:var(--good);color:#fff;
+  padding:.75rem 1rem;font-weight:700}
+@media(prefers-color-scheme:dark){.apply-btn{color:#0d1420}}
+.apply-btn[disabled]{opacity:.5}
+.applied-note{margin:.55rem 0 0;font-size:.875rem;font-weight:600;color:var(--good);line-height:1.65}
+.applied-note:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="hero-intro">
+      <p class="kicker">労働条件を、並べて比べる</p>
+      <h1 class="mincho">給与だけでは、決められない。</h1>
+      <p class="lead">内定・内々定先の月給、賞与、年間休日、残業、勤務地、転勤の有無を並べると、想定年収と「実質時給」を自動で計算し、あなたの優先順位で重み付けした総合スコアで横並び比較できます。</p>
+      <span class="demo-note">公開版：採用ページの自動読み取り・比較・重み付けを使えます</span>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <p class="label">直近の承諾期限</p>
+        <p class="big mincho tnum" id="hero-deadline-big">—</p>
+        <p class="sub" id="hero-deadline-sub"></p>
+      </div>
+      <div class="hero-stat">
+        <p class="label">総合スコア首位</p>
+        <p class="big mincho" id="hero-top-big">—</p>
+        <p class="sub tnum" id="hero-top-sub"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="chips" id="filter-chips" role="group" aria-label="ステータスで絞り込み"></div>
+    <div class="toolbar-right">
+      <label class="sr-only" for="sort">並び替え</label>
+      <select class="select" id="sort">
+        <option value="score">総合スコア順</option>
+        <option value="annual">想定年収順</option>
+        <option value="hourly">実質時給順</option>
+        <option value="holidays">年間休日順</option>
+        <option value="deadline">承諾期限順</option>
+      </select>
+      <button type="button" class="btn" id="weights-toggle" aria-expanded="false">重み付け ▾</button>
+    </div>
+  </div>
+
+  <section class="panel" id="weights-panel" aria-label="総合スコアの重み付け" hidden>
+    <h2 class="mincho">何を重視するか</h2>
+    <p>スライダーを動かすと総合スコアと順位がその場で変わります。0にするとその項目は計算から外れます。</p>
+    <div class="weights" id="weights"></div>
+  </section>
+
+  <div class="data-bar" aria-label="データの保存と読み込み">
+    <span class="data-label">データ</span>
+    <button type="button" class="btn" id="export-btn">ファイルに保存</button>
+    <button type="button" class="btn" id="import-btn">ファイルから読み込む</button>
+    <button type="button" class="btn" id="reset-btn">入力をすべて消す</button>
+    <input type="file" id="import-file" accept="application/json,.json" hidden aria-label="保存したデータファイルを選ぶ">
+  </div>
+
+  <p class="notice" id="notice" role="status"></p>
+
+  <section class="cards" id="cards" aria-label="企業一覧"></section>
+
+  <section class="block" id="compare-section" aria-label="横並び比較"></section>
+
+  <section class="block" aria-label="労働条件で確認すべき項目">
+    <h2 class="rule-double mincho">承諾前に確認したい6項目</h2>
+    <div class="checks" id="checks"></div>
+  </section>
+
+  <footer>
+    条件は労働条件通知書・雇用契約書、募集要項・マイページ、面談での質問で確認できます。<br>
+    入力したデータは「ファイルに保存」で持ち帰り、次回「ファイルから読み込む」で続きから使えます。
+  </footer>
+</main>
+
+<div class="fab-wrap">
+  <div class="fab-inner">
+    <button type="button" class="fab secondary" id="oneclick-btn">⚡ ワンクリック読み取り</button>
+    <button type="button" class="fab" id="add-btn">＋ 企業を追加</button>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+
+<script>
+"use strict";
+var DIMS=[
+  {key:"salary",label:"給与",scoreKey:"scoreSalary"},
+  {key:"worklife",label:"休日・働き方",scoreKey:"scoreWorklife"},
+  {key:"location",label:"勤務地",scoreKey:"scoreLocation"},
+  {key:"growth",label:"成長環境",scoreKey:"scoreGrowth"},
+  {key:"stability",label:"安定性",scoreKey:"scoreStability"},
+  {key:"fit",label:"社風フィット",scoreKey:"scoreFit"}
+];
+var COLORS=["#c73e2e","#0f766e","#2563eb","#b45309"];
+var STATUSES=["内定","内々定","選考中","検討中","辞退"];
+var REMOTES=["フルリモート","ハイブリッド","出社中心","不明"];
+var TRANSFERS=["転勤なし","エリア内転勤","全国転勤","不明"];
+
+var state={
+  companies:[],
+  weights:{salary:3,worklife:3,location:2,growth:3,stability:2,fit:3},
+  filter:"すべて", sort:"score", selected:[], confirmDeleteId:null, nextId:1
+};
+
+/* ---------- 計算 ---------- */
+function annualMan(c){
+  if(c.annualSalaryMan!=null) return {value:c.annualSalaryMan,estimated:false};
+  if(c.monthlySalaryMan!=null) return {value:c.monthlySalaryMan*(12+(c.bonusMonths||0)),estimated:true};
+  return null;
+}
+function hourlyYen(c){
+  var a=annualMan(c);
+  if(!a||c.holidays==null) return null;
+  var hours=(365-c.holidays)*8+(c.overtimeHours||0)*12;
+  if(hours<=0) return null;
+  return Math.round(a.value*10000/hours);
+}
+function score100(c,w){
+  var num=0,den=0;
+  DIMS.forEach(function(d){num+=c[d.scoreKey]*w[d.key];den+=5*w[d.key];});
+  return den===0?0:Math.round(num/den*100);
+}
+function daysUntil(s){
+  var t=new Date(s+"T00:00:00"), now=new Date();
+  var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  return Math.round((t-today)/86400000);
+}
+function fmtMan(v){
+  if(v==null) return "—";
+  return (Math.round(v*10)/10).toFixed(1).replace(/\.0$/,"")+"万円";
+}
+function fmtNum(v,unit){
+  if(v==null) return "—";
+  return (Math.round(v*10)/10).toFixed(1).replace(/\.0$/,"")+unit;
+}
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
+}
+function deadlineText(c){
+  if(!c.deadline) return null;
+  var d=daysUntil(c.deadline), date=c.deadline.replace(/-/g,"/");
+  if(d<0) return {text:"承諾期限 "+date+"（"+(-d)+"日超過）",urgent:true};
+  if(d===0) return {text:"承諾期限は今日 "+date,urgent:true};
+  return {text:"承諾期限 "+date+"（あと"+d+"日）",urgent:d<=7};
+}
+
+/* ---------- 描画 ---------- */
+var $=function(id){return document.getElementById(id);};
+
+function renderHero(){
+  var active=state.companies.filter(function(c){return c.status!=="辞退";});
+  var withDl=active.filter(function(c){return c.deadline;})
+    .sort(function(a,b){return daysUntil(a.deadline)-daysUntil(b.deadline);});
+  var nd=withDl[0];
+  if(nd){
+    var d=daysUntil(nd.deadline);
+    $("hero-deadline-big").textContent=d<0?(-d+"日超過"):(d===0?"今日まで":"あと"+d+"日");
+    $("hero-deadline-sub").textContent=nd.name+"（"+nd.deadline.replace(/-/g,"/")+"）";
+  }else{
+    $("hero-deadline-big").textContent="期限は未登録";
+    $("hero-deadline-sub").textContent="承諾期限を入れると、ここにカウントダウンが出ます。";
+  }
+  var byScore=active.slice().sort(function(a,b){
+    return score100(b,state.weights)-score100(a,state.weights);});
+  var top=byScore[0];
+  if(top){
+    var a=annualMan(top), h=hourlyYen(top);
+    $("hero-top-big").innerHTML=esc(top.name)+
+      ' <span class="gold tnum" style="font-size:.62em">'+score100(top,state.weights)+
+      '<span style="color:rgba(255,255,255,.7);font-size:.6em"> / 100</span></span>';
+    $("hero-top-sub").textContent="想定年収 "+fmtMan(a?a.value:null)+(a&&a.estimated?"（推定）":"")+
+      "・年間休日 "+fmtNum(top.holidays,"日")+"・実質時給 "+(h!=null?h.toLocaleString()+"円":"—");
+  }else{
+    $("hero-top-big").textContent="—";
+    $("hero-top-sub").textContent="企業を追加すると、ここに総合スコア首位が出ます。";
+  }
+}
+
+function renderChips(){
+  var all=["すべて"].concat(STATUSES);
+  $("filter-chips").innerHTML=all.map(function(s){
+    return '<button type="button" class="chip" data-filter="'+esc(s)+'" aria-pressed="'+
+      (state.filter===s)+'">'+esc(s)+"</button>";
+  }).join("");
+}
+
+function renderWeights(){
+  $("weights").innerHTML=DIMS.map(function(d){
+    return '<div class="weight-row"><label for="w-'+d.key+'">'+d.label+"</label>"+
+      '<input type="range" id="w-'+d.key+'" min="0" max="5" step="1" value="'+state.weights[d.key]+
+      '" data-weight="'+d.key+'" aria-label="'+d.label+'の重み">'+
+      '<output class="tnum">'+state.weights[d.key]+"</output></div>";
+  }).join("");
+}
+
+function visibleCompanies(){
+  var list=state.filter==="すべて"?state.companies.slice():
+    state.companies.filter(function(c){return c.status===state.filter;});
+  function val(c){
+    switch(state.sort){
+      case "annual":{var a=annualMan(c);return a?a.value:-1;}
+      case "holidays":return c.holidays==null?-1:c.holidays;
+      case "hourly":{var h=hourlyYen(c);return h==null?-1:h;}
+      case "deadline":return c.deadline?-daysUntil(c.deadline):-99999;
+      default:return score100(c,state.weights);
+    }
+  }
+  return list.sort(function(a,b){return val(b)-val(a);});
+}
+
+function renderCards(){
+  var active=state.companies.filter(function(c){return c.status!=="辞退";});
+  var byScore=active.slice().sort(function(a,b){
+    return score100(b,state.weights)-score100(a,state.weights);});
+  var list=visibleCompanies();
+  if(list.length===0){
+    if(state.companies.length===0){
+      $("cards").innerHTML='<div class="empty-box"><h3 class="mincho">まだ企業が登録されていません</h3>'+
+        '<p>気になる企業の条件を入れると、想定年収・実質時給・総合スコアを計算して並べられます。'+
+        '採用ページを開いてワンクリックで読み取るか、手入力で追加してください。</p>'+
+        '<div class="empty-actions">'+
+        '<button type="button" class="primary" data-open-add="1">＋ 企業を追加</button>'+
+        '<button type="button" class="secondary" data-open-oneclick="1">⚡ ワンクリック読み取り</button>'+
+        "</div></div>";
+    }else{
+      $("cards").innerHTML='<p class="empty-msg">このステータスの企業はありません。「企業を追加」から登録できます。</p>';
+    }
+    return;
+  }
+  $("cards").innerHTML=list.map(function(c){
+    var a=annualMan(c),h=hourlyYen(c),dl=deadlineText(c),score=score100(c,state.weights);
+    var isOffer=c.status==="内定"||c.status==="内々定";
+    var rank=byScore.findIndex(function(x){return x.id===c.id;});
+    var inCompare=state.selected.indexOf(c.id)>=0;
+    var figs=[
+      ["想定年収",a?fmtMan(a.value)+(a.estimated?"（推定）":""):"—"],
+      ["月給",fmtMan(c.monthlySalaryMan)],
+      ["賞与",c.bonusMonths!=null?fmtNum(c.bonusMonths,"ヶ月分"):"—"],
+      ["年間休日",fmtNum(c.holidays,"日")],
+      ["月平均残業",fmtNum(c.overtimeHours,"時間")],
+      ["実質時給",h!=null?h.toLocaleString()+"円":"—"]
+    ];
+    var html='<article class="card'+(inCompare?" in-compare":"")+(c.status==="辞退"?" declined":"")+'">'+
+      '<div class="card-head"><div class="grow"><h3 class="mincho">'+esc(c.name)+"</h3>"+
+      '<p class="sub">'+esc([c.industry,c.jobType].filter(Boolean).join("・")||"業種・職種未入力")+"</p></div>"+
+      '<span class="stamp'+(isOffer?"":" stamp-dim")+'">'+esc(c.status)+"</span></div>"+
+      '<div class="score-row"><span class="score-num mincho tnum">'+score+"<small>/ 100</small></span>"+
+      '<div class="bar" aria-hidden="true"><i style="width:'+score+'%"></i></div>'+
+      (rank===0?'<span class="top-badge">首位</span>':"")+"</div>"+
+      '<dl class="figures">'+figs.map(function(f){
+        return "<div><dt>"+f[0]+'</dt><dd class="tnum">'+esc(f[1])+"</dd></div>";}).join("")+"</dl>"+
+      '<div class="meta">'+
+      '<p class="dim">勤務地：'+esc(c.location||"勤務地未入力")+"・"+esc(c.remote)+"・"+esc(c.transfer)+
+        (c.flextime?"・フレックス":"")+"</p>"+
+      (dl?'<p class="'+(dl.urgent?"urgent":"dim")+'">'+(dl.urgent?"⚠ ":"")+esc(dl.text)+"</p>":"")+
+      (c.pros?'<p class="pros"><b>良い点</b> '+esc(c.pros)+"</p>":"")+
+      (c.cons?'<p class="cons"><b>気になる点</b> '+esc(c.cons)+"</p>":"")+
+      "</div>";
+    if(state.confirmDeleteId===c.id){
+      html+='<div class="confirm"><span>「'+esc(c.name)+'」を削除しますか？</span>'+
+        '<button type="button" class="danger" data-delete="'+c.id+'">削除する</button>'+
+        '<button type="button" class="btn" data-cancel-delete="1">やめる</button></div>';
+    }else{
+      html+='<div class="card-actions">'+
+        '<button type="button" class="compare-btn" data-toggle-compare="'+c.id+'" aria-pressed="'+inCompare+'">'+
+          (inCompare?"✓ 比較中":"比較に入れる")+"</button>"+
+        '<button type="button" class="btn" data-edit="'+c.id+'">✎ 編集</button>'+
+        '<button type="button" class="icon-btn" data-ask-delete="'+c.id+'" aria-label="'+esc(c.name)+'を削除">削除</button>'+
+        "</div>";
+    }
+    return html+"</article>";
+  }).join("");
+}
+
+var COMPARE_ROWS=[
+  {group:"給与",label:"月給",text:function(c){return fmtMan(c.monthlySalaryMan);},
+   numeric:function(c){return c.monthlySalaryMan;},better:"high"},
+  {group:"給与",label:"賞与",text:function(c){return c.bonusMonths!=null?fmtNum(c.bonusMonths,"ヶ月分"):"—";},
+   numeric:function(c){return c.bonusMonths;},better:"high"},
+  {group:"給与",label:"想定年収",text:function(c){var a=annualMan(c);
+     return a?fmtMan(a.value)+(a.estimated?"（推定）":""):"—";},
+   numeric:function(c){var a=annualMan(c);return a?a.value:null;},better:"high"},
+  {group:"給与",label:"住宅手当",text:function(c){
+     return c.housingAllowanceYen!=null?c.housingAllowanceYen.toLocaleString()+"円/月":"—";},
+   numeric:function(c){return c.housingAllowanceYen;},better:"high"},
+  {group:"給与",label:"実質時給",text:function(c){var h=hourlyYen(c);
+     return h!=null?h.toLocaleString()+"円":"—";},
+   numeric:function(c){return hourlyYen(c);},better:"high"},
+  {group:"働き方",label:"年間休日",text:function(c){return fmtNum(c.holidays,"日");},
+   numeric:function(c){return c.holidays;},better:"high"},
+  {group:"働き方",label:"月平均残業",text:function(c){return fmtNum(c.overtimeHours,"時間");},
+   numeric:function(c){return c.overtimeHours;},better:"low"},
+  {group:"働き方",label:"固定残業（みなし）",text:function(c){return fmtNum(c.fixedOvertimeHours,"時間/月");},
+   numeric:function(c){return c.fixedOvertimeHours;},better:"low"},
+  {group:"働き方",label:"勤務地",text:function(c){return c.location||"—";}},
+  {group:"働き方",label:"リモート",text:function(c){return c.remote;}},
+  {group:"働き方",label:"フレックス",text:function(c){return c.flextime?"あり":"なし";}},
+  {group:"働き方",label:"転勤",text:function(c){return c.transfer;}},
+  {group:"その他",label:"ステータス",text:function(c){return c.status;}},
+  {group:"その他",label:"承諾期限",text:function(c){
+     if(!c.deadline) return "—";
+     var d=daysUntil(c.deadline);
+     return c.deadline.replace(/-/g,"/")+"（"+(d>=0?"あと"+d+"日":(-d)+"日超過")+"）";}},
+  {group:"その他",label:"良い点",text:function(c){return c.pros||"—";}},
+  {group:"その他",label:"気になる点",text:function(c){return c.cons||"—";}},
+  {group:"その他",label:"メモ",text:function(c){return c.memo||"—";}}
+];
+
+function radarSVG(companies){
+  var cx=170,cy=155,R=105;
+  function point(i,v){
+    var ang=-Math.PI/2+i*(Math.PI*2/6), r=R*v/5;
+    return (cx+r*Math.cos(ang)).toFixed(1)+","+(cy+r*Math.sin(ang)).toFixed(1);
+  }
+  var svg='<svg viewBox="-14 0 368 310" role="img" aria-label="6項目の評価バランスのレーダーチャート">';
+  [1,2,3,4,5].forEach(function(v){
+    svg+='<polygon points="'+DIMS.map(function(_,i){return point(i,v);}).join(" ")+
+      '" fill="none" stroke="var(--border)" stroke-width="1"/>';
+  });
+  DIMS.forEach(function(d,i){
+    var ang=-Math.PI/2+i*(Math.PI*2/6);
+    var x2=cx+R*Math.cos(ang),y2=cy+R*Math.sin(ang);
+    var lx=cx+(R+22)*Math.cos(ang),ly=cy+(R+16)*Math.sin(ang);
+    var anchor=Math.abs(Math.cos(ang))<0.3?"middle":(Math.cos(ang)>0?"start":"end");
+    svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+
+      '" stroke="var(--border)" stroke-width="1"/>';
+    svg+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="'+anchor+
+      '" dominant-baseline="middle" font-size="12" fill="var(--dim)">'+d.label+"</text>";
+  });
+  companies.forEach(function(c,ci){
+    var pts=DIMS.map(function(d,i){return point(i,c[d.scoreKey]);}).join(" ");
+    var col=COLORS[ci%COLORS.length];
+    svg+='<polygon points="'+pts+'" fill="'+col+'" fill-opacity="0.16" stroke="'+col+
+      '" stroke-width="2" stroke-linejoin="round"/>';
+  });
+  return svg+"</svg>";
+}
+
+function renderCompare(){
+  var companies=state.companies.filter(function(c){return state.selected.indexOf(c.id)>=0;});
+  var el=$("compare-section");
+  if(companies.length<2){
+    el.innerHTML='<div class="box" style="text-align:center;padding:1.5rem">'+
+      '<p style="margin:0;font-weight:700">2社以上選ぶと、横並び比較とレーダーチャートが出ます</p>'+
+      '<p style="margin:.4rem 0 0;font-size:.875rem;color:var(--dim)">各カードの「比較に入れる」で対象を切り替えられます（最大4社）。</p></div>';
+    return;
+  }
+  var cols="grid-template-columns:minmax(6.5rem,.9fr) repeat("+companies.length+",minmax(0,1fr))";
+  var head='<div class="cmp-head" style="'+cols+'"><span class="cmp-label">項目</span>'+
+    companies.map(function(c,i){
+      return '<span class="cmp-company mincho"><span class="dot" style="display:inline-block;background:'+
+        COLORS[i%COLORS.length]+';margin-right:.4rem"></span>'+esc(c.name)+
+        '<span class="total tnum">総合 '+score100(c,state.weights)+" / 100</span></span>";
+    }).join("")+"</div>";
+  var body=["給与","働き方","その他"].map(function(group){
+    var rows=COMPARE_ROWS.filter(function(r){return r.group===group;}).map(function(row){
+      var values=companies.map(function(c){return row.numeric?row.numeric(c):null;});
+      var present=values.filter(function(v){return v!=null;});
+      var best=null;
+      if(row.better&&present.length>=2&&new Set(present).size>1){
+        best=row.better==="high"?Math.max.apply(null,present):Math.min.apply(null,present);
+      }
+      var cells=companies.map(function(c,i){
+        var isBest=best!=null&&values[i]===best;
+        return '<span class="cmp-cell tnum'+(isBest?" best":"")+'">'+
+          '<span class="who">'+esc(c.name)+"</span>"+
+          (isBest?'<span class="mark" aria-label="最良">●</span>':"")+esc(row.text(c))+"</span>";
+      }).join("");
+      return '<div class="cmp-row" style="'+cols+'"><span class="cmp-label">'+row.label+"</span>"+cells+"</div>";
+    }).join("");
+    return '<div class="cmp-group">'+group+"</div>"+rows;
+  }).join("");
+
+  el.innerHTML='<h2 class="rule-double mincho">横並び比較（'+companies.length+"社）</h2>"+
+    '<div class="compare-grid">'+
+    '<div class="box"><h3>6項目の評価バランス</h3><div class="legend">'+
+      companies.map(function(c,i){
+        return '<span><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span>'+
+          esc(c.name)+' <b class="tnum">'+score100(c,state.weights)+"</b></span>";
+      }).join("")+"</div>"+
+      '<div class="radar-wrap">'+radarSVG(companies)+"</div>"+
+      '<p class="formula">実質時給 = 想定年収 ÷（（365 − 年間休日）× 8時間 + 月平均残業 × 12ヶ月）。'+
+      "年収が未入力の場合は月給 ×（12 + 賞与ヶ月）で推定しています。</p></div>"+
+    '<div><div class="box">'+head+body+"</div>"+
+    '<p class="best-note">● はその項目で最も条件が良い会社です（数値が入っている項目のみ）。</p></div>'+
+    "</div>";
+}
+
+var CHECKS=[
+  ["固定残業代の内訳","月給に何時間分の固定残業代が含まれるか、超過分は別途支払われるか。基本給が低いと賞与・退職金の算定にも響きます。"],
+  ["試用期間の条件","試用期間中は給与が下がる、賞与対象外になるケースがあります。期間と条件の差を確認しましょう。"],
+  ["賞与・昇給の実績","「賞与年2回」だけでなく、直近の支給実績（何ヶ月分か）と昇給の仕組みを聞くと年収の見通しが立ちます。"],
+  ["転勤の範囲","全国転勤かエリア限定か、頻度はどれくらいか。勤務地限定制度がある場合は条件も確認を。"],
+  ["退職金・企業年金","制度の有無は長期の総報酬に効きます。前払い退職金として月給に含まれている場合もあるので内訳を。"],
+  ["残業・有給の実態","年間休日だけでなく、月平均残業時間と有給取得率。実質時給の計算に直結する数字です。"]
+];
+$("checks").innerHTML=CHECKS.map(function(item,i){
+  return '<article class="check"><span class="num tnum">'+String(i+1).padStart(2,"0")+"</span>"+
+    "<h3>"+item[0]+"</h3><p>"+item[1]+"</p></article>";
+}).join("");
+
+function notice(msg){$("notice").textContent=msg||"";}
+function render(){
+  renderHero();renderChips();renderCards();renderCompare();
+}
+
+/* ---------- フォーム ---------- */
+var editingId=null, formScores=null;
+function openForm(company,importMode){
+  editingId=company?company.id:null;
+  formScores={};
+  DIMS.forEach(function(d){formScores[d.key]=company?company[d.scoreKey]:3;});
+  function v(x){return x==null?"":String(x);}
+  function opts(list,cur){
+    return list.map(function(s){
+      return '<option value="'+esc(s)+'"'+(s===cur?" selected":"")+">"+esc(s)+"</option>";}).join("");
+  }
+  var c=company||{};
+  $("modal-root").innerHTML=
+  '<div class="overlay" id="overlay"><form class="sheet" id="company-form" role="dialog" aria-modal="true" aria-label="'+
+    (company?"企業を編集":"企業を追加")+'">'+
+    '<div class="sheet-head"><h2 class="mincho">'+(company?"企業を編集":"企業を追加")+"</h2>"+
+    '<button type="button" class="close-btn" id="form-close" aria-label="閉じる">✕</button></div>'+
+    '<p class="hint">分かる範囲でOKです。空欄は後から埋められます。</p>'+
+    importPanelHTML(importMode||"url")+
+
+    '<fieldset><legend>基本</legend><div class="form-grid two">'+
+      '<label class="field span2"><span>企業名（必須）</span><input name="name" value="'+esc(v(c.name))+'" placeholder="例：○○株式会社"></label>'+
+      '<label class="field"><span>業界</span><input name="industry" value="'+esc(v(c.industry))+'" placeholder="例：人材"></label>'+
+      '<label class="field"><span>職種・コース</span><input name="jobType" value="'+esc(v(c.jobType))+'" placeholder="例：総合職"></label>'+
+      '<label class="field"><span>ステータス</span><select name="status">'+opts(STATUSES,c.status||"内々定")+"</select></label>"+
+      '<label class="field"><span>承諾期限</span><input name="deadline" type="date" value="'+esc(v(c.deadline))+'"></label>'+
+    "</div></fieldset>"+
+
+    '<fieldset><legend>給与</legend><div class="form-grid cols2">'+
+      '<label class="field"><span>月給（万円）</span><input name="monthly" type="number" inputmode="decimal" step="0.1" min="0" value="'+esc(v(c.monthlySalaryMan))+'" placeholder="例：25.5"></label>'+
+      '<label class="field"><span>賞与（ヶ月分）</span><input name="bonus" type="number" inputmode="decimal" step="0.1" min="0" value="'+esc(v(c.bonusMonths))+'" placeholder="例：4.5"></label>'+
+      '<label class="field"><span>想定年収（万円）</span><input name="annual" type="number" inputmode="decimal" step="1" min="0" value="'+esc(v(c.annualSalaryMan))+'" placeholder="空欄なら推定"></label>'+
+      '<label class="field"><span>住宅手当（円/月）</span><input name="housing" type="number" inputmode="numeric" step="1000" min="0" value="'+esc(v(c.housingAllowanceYen))+'" placeholder="例：20000"></label>'+
+    "</div></fieldset>"+
+
+    '<fieldset><legend>働き方</legend><div class="form-grid cols2">'+
+      '<label class="field"><span>年間休日（日）</span><input name="holidays" type="number" inputmode="numeric" step="1" min="0" max="365" value="'+esc(v(c.holidays))+'" placeholder="例：125"></label>'+
+      '<label class="field"><span>月平均残業（時間）</span><input name="overtime" type="number" inputmode="decimal" step="0.5" min="0" value="'+esc(v(c.overtimeHours))+'" placeholder="例：15"></label>'+
+      '<label class="field"><span>固定残業（時間/月）</span><input name="fixedOvertime" type="number" inputmode="decimal" step="0.5" min="0" value="'+esc(v(c.fixedOvertimeHours))+'" placeholder="みなし残業があれば"></label>'+
+      '<label class="field"><span>勤務地</span><input name="location" value="'+esc(v(c.location))+'" placeholder="例：大阪・梅田"></label>'+
+      '<label class="field"><span>リモート</span><select name="remote">'+opts(REMOTES,c.remote||"不明")+"</select></label>"+
+      '<label class="field"><span>転勤</span><select name="transfer">'+opts(TRANSFERS,c.transfer||"不明")+"</select></label>"+
+    "</div>"+
+    '<label class="check-line"><input type="checkbox" name="flextime"'+(c.flextime?" checked":"")+">フレックスタイム制あり</label>"+
+    "</fieldset>"+
+
+    '<fieldset><legend>自分の評価（1〜5）</legend><div class="form-grid two" id="rate-grid"></div></fieldset>'+
+
+    '<fieldset><legend>メモ</legend><div class="form-grid">'+
+      '<label class="field"><span>良い点</span><textarea name="pros" rows="2" placeholder="例：配属希望が通りやすい、研修が手厚い">'+esc(v(c.pros))+"</textarea></label>"+
+      '<label class="field"><span>気になる点</span><textarea name="cons" rows="2" placeholder="例：転勤の頻度が不明、固定残業40時間">'+esc(v(c.cons))+"</textarea></label>"+
+      '<label class="field"><span>その他メモ</span><textarea name="memo" rows="3" placeholder="面談で聞いたこと、確認したいことなど">'+esc(v(c.memo))+"</textarea></label>"+
+    "</div></fieldset>"+
+
+    '<p class="form-error" id="form-error" role="alert"></p>'+
+    '<div class="form-actions"><button type="submit" class="submit">'+
+      (company?"変更を反映":"この企業を追加")+'</button>'+
+      '<button type="button" class="cancel" id="form-cancel">キャンセル</button></div>'+
+  "</form></div>";
+  renderRates();
+  initImportPanel();
+  $("form-close").addEventListener("click",closeForm);
+  $("form-cancel").addEventListener("click",closeForm);
+  $("overlay").addEventListener("click",function(e){if(e.target===this)closeForm();});
+  $("company-form").addEventListener("submit",submitForm);
+}
+function renderRates(){
+  $("rate-grid").innerHTML=DIMS.map(function(d){
+    var btns=[1,2,3,4,5].map(function(n){
+      return '<button type="button" data-rate="'+d.key+":"+n+'" aria-label="'+d.label+" "+n+
+        '" aria-pressed="'+(formScores[d.key]===n)+'" class="tnum'+
+        (formScores[d.key]>=n?" on":"")+'">'+n+"</button>";
+    }).join("");
+    return '<div class="rate-row"><span class="name">'+d.label+'</span><span class="rate-btns" role="group" aria-label="'+
+      d.label+'の評価">'+btns+"</span></div>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-rate]"),function(btn){
+    btn.addEventListener("click",function(){
+      var parts=btn.getAttribute("data-rate").split(":");
+      formScores[parts[0]]=Number(parts[1]);
+      renderRates();
+    });
+  });
+}
+function closeForm(){$("modal-root").innerHTML="";editingId=null;}
+function parseNum(label,s){
+  if(s.trim()==="") return null;
+  var n=Number(s);
+  if(!isFinite(n)||n<0) throw new Error(label+"は0以上の数値で入力してください");
+  return n;
+}
+function submitForm(e){
+  e.preventDefault();
+  var f=e.target, fd=new FormData(f);
+  var name=String(fd.get("name")||"").trim();
+  if(!name){$("form-error").textContent="企業名を入力してください。";return;}
+  try{
+    var holidays=parseNum("年間休日",String(fd.get("holidays")||""));
+    var housing=parseNum("住宅手当",String(fd.get("housing")||""));
+    var values={
+      name:name,
+      industry:String(fd.get("industry")||"").trim(),
+      jobType:String(fd.get("jobType")||"").trim(),
+      status:String(fd.get("status")),
+      deadline:String(fd.get("deadline")||"")||null,
+      monthlySalaryMan:parseNum("月給",String(fd.get("monthly")||"")),
+      bonusMonths:parseNum("賞与",String(fd.get("bonus")||"")),
+      annualSalaryMan:parseNum("想定年収",String(fd.get("annual")||"")),
+      housingAllowanceYen:housing==null?null:Math.round(housing),
+      holidays:holidays==null?null:Math.round(holidays),
+      overtimeHours:parseNum("月平均残業",String(fd.get("overtime")||"")),
+      fixedOvertimeHours:parseNum("固定残業時間",String(fd.get("fixedOvertime")||"")),
+      location:String(fd.get("location")||"").trim(),
+      remote:String(fd.get("remote")),
+      flextime:fd.get("flextime")==="on",
+      transfer:String(fd.get("transfer")),
+      scoreSalary:formScores.salary,scoreWorklife:formScores.worklife,
+      scoreLocation:formScores.location,scoreGrowth:formScores.growth,
+      scoreStability:formScores.stability,scoreFit:formScores.fit,
+      pros:String(fd.get("pros")||""),cons:String(fd.get("cons")||""),memo:String(fd.get("memo")||"")
+    };
+    if(editingId==null){
+      values.id=state.nextId++;
+      state.companies.push(values);
+      if(state.selected.length<4) state.selected.push(values.id);
+      notice("「"+name+"」を追加しました。");
+    }else{
+      var idx=state.companies.findIndex(function(c){return c.id===editingId;});
+      values.id=editingId;
+      if(idx>=0) state.companies[idx]=values;
+      notice("「"+name+"」の変更を反映しました。");
+    }
+    closeForm();
+    render();
+  }catch(err){
+    $("form-error").textContent=err.message||"入力を確認してください。";
+  }
+}
+
+/* ---------- 採用ページから自動入力 ---------- */
+/* 読み取りはすべてブラウザ内で行う。候補は根拠文付きで確認してから入力欄に反映する。 */
+
+var EXTRACT_FIELDS=[
+  {key:"companyName",label:"企業名",field:"name",format:function(e){return e.companyName;}},
+  {key:"industry",label:"業界",field:"industry",format:function(e){return e.industry;}},
+  {key:"jobType",label:"職種・コース",field:"jobType",format:function(e){return e.jobType;}},
+  {key:"monthlySalaryMan",label:"月給",field:"monthly",format:function(e){
+    return e.monthlySalaryMan!=null?fmtMan(e.monthlySalaryMan):null;}},
+  {key:"bonusMonths",label:"賞与",field:"bonus",format:function(e){
+    return e.bonusMonths!=null?fmtNum(e.bonusMonths,"ヶ月分"):null;}},
+  {key:"annualSalaryMan",label:"想定年収",field:"annual",format:function(e){
+    return e.annualSalaryMan!=null?fmtMan(e.annualSalaryMan):null;}},
+  {key:"housingAllowanceYen",label:"住宅手当",field:"housing",format:function(e){
+    return e.housingAllowanceYen!=null?e.housingAllowanceYen.toLocaleString()+"円/月":null;}},
+  {key:"holidays",label:"年間休日",field:"holidays",format:function(e){
+    return e.holidays!=null?e.holidays+"日":null;}},
+  {key:"overtimeHours",label:"月平均残業",field:"overtime",format:function(e){
+    return e.overtimeHours!=null?fmtNum(e.overtimeHours,"時間"):null;}},
+  {key:"fixedOvertimeHours",label:"固定残業",field:"fixedOvertime",format:function(e){
+    return e.fixedOvertimeHours!=null?fmtNum(e.fixedOvertimeHours,"時間/月"):null;}},
+  {key:"location",label:"勤務地",field:"location",format:function(e){return e.location;}},
+  {key:"remote",label:"リモート",field:"remote",format:function(e){
+    return e.remote==="不明"?null:e.remote;}},
+  {key:"flextime",label:"フレックス",field:"flextime",format:function(e){
+    return e.flextime==null?null:(e.flextime?"あり":"なし");}},
+  {key:"transfer",label:"転勤",field:"transfer",format:function(e){
+    return e.transfer==="不明"?null:e.transfer;}}
+];
+
+function normalizeText(s){
+  return String(s||"")
+    .replace(/[０-９]/g,function(ch){return String.fromCharCode(ch.charCodeAt(0)-0xFEE0);})
+    .replace(/．/g,".").replace(/，/g,",").replace(/：/g,":")
+    .replace(/[〜～]/g,"~").replace(/ /g," ").replace(/\r\n?/g,"\n");
+}
+var AMOUNT_RE="([0-9][0-9,]*\\.?[0-9]*\\s*(?:万円|万[0-9]*千円|万[0-9,]*円|円))";
+function amountToMan(token){
+  var t=String(token).replace(/[\s,]/g,"");
+  if(/万円$/.test(t)) return parseFloat(t);
+  if(t.indexOf("万")>=0){
+    var parts=t.split("万"), man=parseFloat(parts[0])||0, rest=(parts[1]||"").replace(/円$/,"");
+    var yen=0;
+    if(/千$/.test(rest)) yen=(parseFloat(rest)||0)*1000;
+    else if(rest) yen=parseFloat(rest)||0;
+    return man+yen/10000;
+  }
+  return (parseFloat(t)||0)/10000;
+}
+function lineAt(text,index){
+  var start=text.lastIndexOf("\n",index-1)+1;
+  var end=text.indexOf("\n",index);
+  if(end<0) end=text.length;
+  var line=text.slice(start,end).replace(/\s+/g," ").trim();
+  if(line.length<7){
+    var prevEnd=start-1, prevStart=text.lastIndexOf("\n",prevEnd-1)+1;
+    var prev=text.slice(prevStart,prevEnd).replace(/\s+/g," ").trim();
+    if(prev) line=prev+" "+line;
+  }
+  return line.slice(0,180);
+}
+
+function extractConditions(rawText,sourceTitle){
+  var text=normalizeText(rawText).slice(0,60000);
+  var title=normalizeText(sourceTitle||"");
+  var e={companyName:null,industry:null,jobType:null,monthlySalaryMan:null,bonusMonths:null,
+    annualSalaryMan:null,housingAllowanceYen:null,holidays:null,overtimeHours:null,
+    fixedOvertimeHours:null,location:null,remote:"不明",flextime:null,transfer:"不明",
+    evidence:[],cautions:[]};
+  function evidence(key,index){e.evidence.push({field:key,quote:lineAt(text,index)});}
+  function caution(msg){if(e.cautions.indexOf(msg)<0) e.cautions.push(msg);}
+  function search(re){return text.match(re);}
+  function cleanValue(v,max){
+    var t=String(v||"").replace(/\s+/g," ").trim().split("。")[0].trim();
+    t=t.replace(/^[|:・\s]+/,"").replace(/[|]+$/,"").trim();
+    return t?t.slice(0,max||60):null;
+  }
+
+  /* 企業名 */
+  var m=search(/(?:会社名|企業名|社名|採用企業)\s*[:|]?\s*\n?\s*([^\n|]{2,40})/);
+  if(m){e.companyName=cleanValue(m[1],100);if(e.companyName)evidence("companyName",m.index);}
+  if(!e.companyName&&title){
+    var parts=title.split(/[|｜\-–—]/);
+    for(var i=0;i<parts.length;i++){
+      if(/(株式会社|有限会社|合同会社)/.test(parts[i])){
+        e.companyName=cleanValue(parts[i].replace(/採用.*$/,""),100);break;
+      }
+    }
+  }
+  if(!e.companyName){
+    m=search(/([^\s、。|]{2,30}(?:株式会社|有限会社|合同会社))/)||
+      search(/((?:株式会社|有限会社|合同会社)[^\s、。|]{2,30})/);
+    if(m){
+      e.companyName=cleanValue(m[1].replace(/(採用情報|採用|募集要項|新卒).*$/,""),100);
+      if(e.companyName)evidence("companyName",m.index);
+    }
+  }
+  /* 業界・職種（「募集職種」ラベルの直後に値が来る表記も拾う） */
+  m=search(/(?:業種|業界)\s*[:|]\s*\n?\s*([^\n|]{1,30})/);
+  if(m){e.industry=cleanValue(m[1],60);if(e.industry)evidence("industry",m.index);}
+  m=search(/募集職種\s*[:|]?\s*\n?\s*([^\n|]{1,40})/)||
+    search(/(?:職種|コース)\s*[:|]\s*\n?\s*([^\n|]{1,30})/);
+  if(m){
+    var jt=cleanValue(m[1],60);
+    if(jt){
+      var quoted=jt.match(/「([^」]{1,30})」/);
+      if(quoted) jt=quoted[1];
+      else jt=jt.split(/として|。|※/)[0].replace(/[「」]/g,"").trim();
+    }
+    if(jt){e.jobType=jt.slice(0,60);evidence("jobType",m.index);}
+  }
+
+  /* 月給（初任給を優先） */
+  var labels=["初任給","月給","給与"];
+  for(var li=0;li<labels.length&&e.monthlySalaryMan==null;li++){
+    var re=new RegExp(labels[li]+"[\\s\\S]{0,40}?"+AMOUNT_RE);
+    m=search(re);
+    if(m){
+      var man=amountToMan(m[1]);
+      if(man>=8&&man<=150){
+        e.monthlySalaryMan=Math.round(man*100)/100;
+        evidence("monthlySalaryMan",m.index);
+        var after=text.slice(m.index+m[0].length,m.index+m[0].length+30);
+        if(/^\s*[~\-]\s*[0-9]/.test(after))
+          caution("月給に幅（レンジ）の記載があります。自分の職種・学歴に当てはまる額を確認してください。");
+      }
+    }
+  }
+  /* 賞与 */
+  m=search(/賞与[\s\S]{0,80}?([0-9]+(?:\.[0-9]+)?)\s*(?:ヶ月|か月|ヵ月|カ月)分?/);
+  if(m){
+    var bm=parseFloat(m[1]);
+    if(bm>0&&bm<=24){e.bonusMonths=bm;evidence("bonusMonths",m.index);}
+  }
+  if(e.bonusMonths==null){
+    m=search(/賞与[\s\S]{0,30}?年\s*([0-9]+)\s*回/);
+    if(m) caution("賞与は年"+m[1]+"回とありますが、ヶ月数の明記が見つかりませんでした。支給実績を確認してください。");
+  }
+  if(/賞与[\s\S]{0,40}?実績/.test(text))
+    caution("賞与は前年度などの支給実績の可能性があります。支給条件を確認してください。");
+  if(/賞与[\s\S]{0,60}?(目安|業績により|変動)/.test(text))
+    caution("賞与の支給月数は目安で、会社の業績により変動する記載があります。支給条件を確認してください。");
+  /* 年収 */
+  m=search(new RegExp("(?:想定年収|モデル年収|理論年収|年収)[\\s\\S]{0,40}?"+AMOUNT_RE));
+  if(m){
+    var annual=amountToMan(m[1]);
+    if(annual>=150&&annual<=10000){
+      e.annualSalaryMan=Math.round(annual*10)/10;
+      evidence("annualSalaryMan",m.index);
+      if(/モデル年収|理論年収/.test(m[0]))
+        caution("年収はモデル年収・理論年収です。年齢・役職や賞与の前提などの条件を確認してください。");
+    }
+  }
+  /* 住宅手当 */
+  m=search(new RegExp("(?:住宅手当|家賃補助|住宅補助)[\\s\\S]{0,40}?"+AMOUNT_RE));
+  if(m){
+    var housing=Math.round(amountToMan(m[1])*10000);
+    if(housing>0&&housing<=200000){
+      e.housingAllowanceYen=housing;
+      evidence("housingAllowanceYen",m.index);
+      var around=text.slice(Math.max(0,m.index-10),m.index+m[0].length+10);
+      if(/上限|最大|まで/.test(around))
+        caution("住宅手当は上限額の記載の可能性があります。支給条件を確認してください。");
+    }
+  }
+  /* 年間休日 */
+  m=search(/年間休日[\s\S]{0,20}?([0-9]{2,3})\s*日/);
+  if(m){
+    var hol=parseInt(m[1],10);
+    if(hol>=50&&hol<=365){e.holidays=hol;evidence("holidays",m.index);}
+  }
+  if(e.holidays==null&&/完全週休2日/.test(text))
+    caution("「完全週休2日制」の記載はありますが、年間休日の日数が見つかりませんでした。");
+  /* 残業 */
+  m=search(/(?:月平均残業|平均残業時間|平均残業)[\s\S]{0,20}?([0-9]+(?:\.[0-9]+)?)\s*時間/)||
+    search(/残業時間\s*[:|]?\s*(?:月平均|平均)?\s*([0-9]+(?:\.[0-9]+)?)\s*時間/);
+  if(m){
+    var ot=parseFloat(m[1]);
+    if(ot>=0&&ot<=200){e.overtimeHours=ot;evidence("overtimeHours",m.index);}
+  }
+  m=search(/(?:固定残業|みなし残業)[\s\S]{0,40}?([0-9]+(?:\.[0-9]+)?)\s*時間/);
+  if(m){
+    var fo=parseFloat(m[1]);
+    if(fo>0&&fo<=200){e.fixedOvertimeHours=fo;evidence("fixedOvertimeHours",m.index);}
+  }
+  /* 勤務地（「勤務地は、配属により異なる…」のような文は値として拾わない） */
+  m=search(/勤務地\s*[:|]?\s*\n?\s*([^\n]{2,60})/);
+  if(m){
+    var locRaw=m[1].split(/\s+(?=(?:転勤|リモート|在宅|フレックス|賞与|年間休日|給与|初任給|勤務時間|休日|手当))/)[0];
+    var loc=cleanValue(locRaw,100);
+    if(loc&&loc!=="勤務地"&&!/^(は|が|に|を|も|の|、|。)/.test(loc)&&
+       !/(異なる|配属により|未定|ます|です)/.test(loc)){
+      e.location=loc;evidence("location",m.index);
+    }
+  }
+  /* リモート・フレックス・転勤 */
+  m=search(/フルリモート/);
+  if(m){e.remote="フルリモート";evidence("remote",m.index);}
+  else{
+    m=search(/(リモートワーク|在宅勤務|テレワーク)/);
+    if(m){e.remote="ハイブリッド";evidence("remote",m.index);}
+    else{
+      m=search(/出社中心/);
+      if(m){e.remote="出社中心";evidence("remote",m.index);}
+    }
+  }
+  m=search(/フレックス(?:タイム)?(?:制)?(?:は)?(?:なし|ありません|導入していません)/);
+  if(m){e.flextime=false;evidence("flextime",m.index);}
+  else{
+    m=search(/(フレックスタイム|フレックス制)/);
+    if(m){e.flextime=true;evidence("flextime",m.index);}
+  }
+  m=search(/転勤(?:は)?(?:ありません|なし|無し)/);
+  if(m){e.transfer="転勤なし";evidence("transfer",m.index);}
+  else{
+    m=search(/((?:エリア|地域)限定|エリア内転勤)/);
+    if(m){e.transfer="エリア内転勤";evidence("transfer",m.index);}
+    else{
+      m=search(/(全国転勤|転勤あり|転勤の可能性)/);
+      if(m){e.transfer="全国転勤";evidence("transfer",m.index);}
+    }
+  }
+  /* 注意点 */
+  if(/固定残業代[\s\S]{0,30}?含|みなし残業代[\s\S]{0,30}?含/.test(text)||
+     (/固定残業代/.test(text)&&e.monthlySalaryMan!=null))
+    caution("月給に固定残業代が含まれている可能性があります。基本給と固定残業の時間数・超過分の支払いを確認してください。");
+  if(/諸手当(?:を)?含/.test(text))
+    caution("月給は諸手当込みの表記です。基本給の内訳を確認してください。");
+  if(/試用期間[\s\S]{0,80}?(給与|月給|減額|下が|賞与)/.test(text))
+    caution("試用期間中の給与・賞与条件の記載があります。期間と金額の差を確認してください。");
+  if(/配属(?:先)?により[\s\S]{0,30}?(勤務地|給与|月給)/.test(text)||
+     /勤務地は[、\s]*配属により異なる/.test(text))
+    caution("配属先により勤務地や給与が異なる記載があります。自分の配属条件を確認してください。");
+  return e;
+}
+
+/* ワンクリック読み取り用ブックマークレット（開いているページの文字をコピーするだけ） */
+function bookmarkletMain(){
+  function toast(msg,ok){
+    var old=document.getElementById("__roudi_clip_toast");
+    if(old)old.remove();
+    var d=document.createElement("div");
+    d.id="__roudi_clip_toast";
+    d.textContent=msg;
+    d.setAttribute("style","position:fixed;left:16px;right:16px;bottom:24px;z-index:2147483647;background:"+(ok?"#1b2a4a":"#c73e2e")+";color:#fff;padding:14px 16px;border-radius:12px;font-size:15px;line-height:1.5;font-family:sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35);text-align:center");
+    (document.body||document.documentElement).appendChild(d);
+    setTimeout(function(){d.remove();},7000);
+  }
+  try{
+    var sel="";
+    try{sel=String(window.getSelection()||"").trim();}catch(e){}
+    var text=sel;
+    if(text.length<30){
+      text=document.body?document.body.innerText:"";
+      try{
+        var frames=document.querySelectorAll("iframe,frame");
+        for(var i=0;i<frames.length;i++){
+          try{
+            var d=frames[i].contentDocument;
+            if(d&&d.body&&d.body.innerText)text+="\n"+d.body.innerText;
+          }catch(e){}
+        }
+      }catch(e){}
+    }
+    text=(text||"").replace(/\n{3,}/g,"\n\n").trim();
+    if(text.length<30){toast("このページから文字を読み取れませんでした。条件の部分を選択してから、もう一度押してください。",false);return;}
+    var payload="ROUDI_ONECLICK_V1\nURL: "+document.URL+"\nタイトル: "+document.title+"\n---\n"+text.slice(0,55000);
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=payload;
+      ta.setAttribute("style","position:fixed;top:0;left:0;opacity:0");
+      document.body.appendChild(ta);
+      ta.focus();ta.select();
+      var ok=false;
+      try{ok=document.execCommand("copy");}catch(e){}
+      ta.remove();
+      toast(ok?"コピーしました。比較アプリに戻って「クリップボードから読み取る」を押してください。":"コピーできませんでした。条件の部分を手動でコピーして、アプリのテキスト貼り付けを使ってください。",ok);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(payload).then(function(){
+        toast("コピーしました。比較アプリに戻って「クリップボードから読み取る」を押してください。",true);
+      },fallback);
+    }else{fallback();}
+  }catch(e){
+    try{toast("読み取りに失敗しました。条件の部分をコピーして、アプリのテキスト貼り付けを使ってください。",false);}catch(e2){}
+  }
+}
+var BOOKMARKLET="javascript:"+encodeURIComponent("("+bookmarkletMain.toString()+")();");
+var setupDoneSession=false;
+
+function parseClipboardPayload(raw){
+  var match=String(raw||"").trim()
+    .match(/^ROUDI_ONECLICK_V1\s*\nURL:\s*(\S+)\s*\nタイトル:\s*(.*)\n---\n([\s\S]*)$/);
+  if(match){
+    return {text:(match[3]||"").trim(),sourceUrl:match[1]||null,
+      sourceTitle:(match[2]||"").trim()||null,fromBookmarklet:true};
+  }
+  return {text:String(raw||"").trim(),sourceUrl:null,sourceTitle:null,fromBookmarklet:false};
+}
+
+function importPanelHTML(mode){
+  function tab(key,label){
+    return '<button type="button" class="import-tab" data-import-tab="'+key+'" aria-pressed="'+
+      (mode===key)+'">'+label+"</button>";
+  }
+  return '<section class="import-panel" aria-label="採用ページから自動入力">'+
+    "<h3>⚡ 採用ページから自動入力</h3>"+
+    '<p class="import-lead">募集要項ページを読み取って、月給・賞与・年間休日・勤務地などを入力欄に反映します。'+
+    "反映前に根拠文と注意点を確認できます。評価スコア・ステータス・承諾期限は自動入力されません。</p>"+
+    '<div class="import-tabs" role="group" aria-label="読み取り方法">'+
+      tab("oneclick","⚡ ワンクリック")+tab("url","URLから")+tab("text","テキスト貼り付け")+
+    "</div>"+
+
+    '<div class="import-pane" data-import-pane="oneclick"'+(mode==="oneclick"?"":" hidden")+">"+
+      '<ol class="steps">'+
+        '<li><span class="n">1</span>採用ページやマイページを開く</li>'+
+        '<li><span class="n">2</span>ブックマークの「労働条件を読み取る」を押す</li>'+
+        '<li><span class="n">3</span>ここに戻って下のボタンを押す</li>'+
+      "</ol>"+
+      '<p class="import-note">ログイン後のマイページでも、表示されている条件をそのまま拾えます。'+
+      "条件の部分だけ範囲選択してからボタンを押すと、その部分だけ読み取ります。</p>"+
+      '<button type="button" class="clip-btn" id="clip-read-btn">⚡ クリップボードから読み取る</button>'+
+      '<p class="import-note" id="clip-note" role="status"></p>'+
+      '<label class="paste-label" for="oneclick-paste">うまくいかないときは、ここに貼り付け（貼ると自動で読み取ります）</label>'+
+      '<textarea class="import-input" id="oneclick-paste" rows="3" '+
+        'placeholder="ブックマークボタンを押したあと、ここを長押しして「ペースト」／ Ctrl+V"></textarea>'+
+      '<div style="margin-top:.5rem"><button type="button" class="import-btn" id="paste-run-btn" hidden>'+
+        "貼り付けた内容を読み取る</button></div>"+
+
+      '<details class="setup" id="setup-details"'+(setupDoneSession?"":" open")+">"+
+        "<summary>🔖 ブックマークボタンの設置方法（最初だけ）"+
+          (setupDoneSession?' <span style="color:var(--good);font-size:.875rem">設置済み</span>':"")+"</summary>"+
+        "<h4>パソコン（Chrome / Edge / Safari）</h4>"+
+        "<p>下のボタンをブックマークバーへドラッグ＆ドロップしてください。"+
+        "ブックマークバーが表示されていない場合は Ctrl+Shift+B（Macは Cmd+Shift+B）で表示できます。</p>"+
+        '<a class="bookmarklet-btn" id="bookmarklet-link" href="#oneclick-bookmarklet" draggable="true">🔖 労働条件を読み取る</a>'+
+        "<h4>iPhone（Safari）</h4>"+
+        "<ol><li>下の「設置用コードをコピー」を押す</li>"+
+        "<li>Safariで適当なページを開き、共有ボタンから「ブックマークを追加」する</li>"+
+        "<li>ブックマーク一覧でその項目を長押しして「編集」を開く</li>"+
+        "<li>名前を「労働条件を読み取る」にし、URL欄を全部消してコピーしたコードを貼り付けて保存</li>"+
+        "<li>採用ページを開いた状態で、ブックマークから「労働条件を読み取る」をタップする</li></ol>"+
+        "<h4>Android（Chrome）</h4>"+
+        "<ol><li>下の「設置用コードをコピー」を押す</li>"+
+        "<li>Chromeで適当なページをブックマーク（☆）する</li>"+
+        "<li>ブックマークの編集画面で、名前を「労働条件を読み取る」にし、URL欄を全部消してコードを貼り付けて保存</li>"+
+        "<li>採用ページを開いた状態で、ブックマークから「労働条件を読み取る」をタップする</li></ol>"+
+        '<button type="button" class="copy-code-btn" id="copy-code-btn">設置用コードをコピー</button>'+
+        '<textarea class="code-box" id="bookmarklet-code" rows="3" readonly '+
+          'aria-label="ワンクリック読み取りの設置用コード"></textarea>'+
+        '<p class="setup-note" id="setup-note" role="status"></p>'+
+        '<p style="margin-top:.8rem">このボタンは、開いているページの文字をクリップボードにコピーするだけで、外部へ送信しません。'+
+        "サイトによってはボタンが動かない場合があります。そのときは条件の部分を手動でコピーして上の欄に貼り付けてください。</p>"+
+      "</details>"+
+    "</div>"+
+
+    '<div class="import-pane" data-import-pane="url"'+(mode==="url"?"":" hidden")+">"+
+      '<div class="import-row">'+
+        '<input class="import-input" id="import-url" type="text" inputmode="url" '+
+          'autocapitalize="off" autocorrect="off" aria-label="採用ページのURL" '+
+          'placeholder="https://example.co.jp/recruit/…">'+
+        '<button type="button" class="import-btn" id="url-run-btn">読み取る</button>'+
+      "</div>"+
+      '<p class="import-note">公開されている募集要項ページのURLを貼ってください。'+
+      "多くの採用サイトはブラウザから直接読めないため、複数の外部中継サービス経由で同時に読み取り、"+
+      "最初に読めた経路を使います（入力したURLがそれらのサービスに送信されます）。"+
+      "ログインが必要なマイページや、個人情報を含むURLは入力しないでください。"+
+      "それでも読めない場合は「ワンクリック」か「テキスト貼り付け」を使ってください。</p>"+
+      '<p class="import-note" id="import-status" role="status"></p>'+
+    "</div>"+
+
+    '<div class="import-pane" data-import-pane="text"'+(mode==="text"?"":" hidden")+">"+
+      '<textarea class="import-input" id="import-text" rows="5" aria-label="募集要項のテキスト" '+
+        'placeholder="募集要項の「給与」「休日」「勤務地」などが書かれた部分をコピーして貼り付けてください"></textarea>'+
+      '<div style="margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">'+
+        '<button type="button" class="import-btn" id="text-run-btn">テキストから読み取る</button>'+
+        '<span class="import-note" style="margin:0">ログインが必要なマイページやPDFは、こちらに貼り付けると読み取れます。</span>'+
+      "</div>"+
+    "</div>"+
+
+    '<p class="import-error" id="import-error" role="alert"></p>'+
+    '<div id="extract-result"></div>'+
+  "</section>";
+}
+
+var importResult=null, importChecked={};
+function formField(name){
+  return document.querySelector('#company-form [name="'+name+'"]');
+}
+function currentDisplayValue(f){
+  var el=formField(f.field);
+  if(!el) return "";
+  if(f.key==="flextime") return el.checked?"あり":"";
+  var v=String(el.value||"").trim();
+  if(!v||v==="不明") return "";
+  if(f.key==="monthlySalaryMan"||f.key==="annualSalaryMan") return fmtMan(Number(v));
+  if(f.key==="bonusMonths") return fmtNum(Number(v),"ヶ月分");
+  if(f.key==="housingAllowanceYen") return Number(v).toLocaleString()+"円/月";
+  if(f.key==="holidays") return v+"日";
+  if(f.key==="overtimeHours") return fmtNum(Number(v),"時間");
+  if(f.key==="fixedOvertimeHours") return fmtNum(Number(v),"時間/月");
+  return v;
+}
+function showExtractResult(extracted,sourceUrl,sourceTitle){
+  importResult={extracted:extracted,sourceUrl:sourceUrl||null,sourceTitle:sourceTitle||null};
+  var found=EXTRACT_FIELDS.map(function(f){
+    return {key:f.key,label:f.label,field:f.field,value:f.format(extracted)};
+  }).filter(function(f){return f.value!=null;});
+  importChecked={};
+  found.forEach(function(f){
+    var cur=currentDisplayValue(f);
+    importChecked[f.key]=(cur===""||cur===f.value);
+  });
+  var html='<div class="extract-result">';
+  if(sourceTitle||sourceUrl){
+    html+='<p class="source">読み取り元：'+esc(sourceTitle||sourceUrl)+
+      (sourceTitle&&sourceUrl?'<span style="display:block;overflow-wrap:anywhere">'+esc(sourceUrl)+"</span>":"")+"</p>";
+  }
+  if(found.length===0){
+    html+='<p class="found" style="font-weight:400">条件を読み取れませんでした。募集要項（給与・休日などが書かれたページ）か、'+
+      "「テキスト貼り付け」で条件の部分をまとめて貼って試してください。</p>";
+  }else{
+    html+='<p class="found">'+found.length+"項目を読み取りました。反映する項目を選んでください。</p>"+
+      '<ul class="extract-list">'+found.map(function(f){
+        var ev=null;
+        extracted.evidence.forEach(function(x){if(x.field===f.key&&!ev)ev=x;});
+        var cur=currentDisplayValue(f);
+        var overwrites=cur!==""&&cur!==f.value;
+        return '<li><label><input type="checkbox" data-extract-check="'+f.key+'"'+
+          (importChecked[f.key]?" checked":"")+' aria-label="'+esc(f.label)+'を反映">'+
+          '<span><span class="flabel">'+esc(f.label)+"：</span>"+
+          '<span class="fvalue tnum">'+esc(f.value)+"</span>"+
+          (overwrites?'<span class="overwrite">現在の入力「'+esc(cur)+"」を上書きします</span>":"")+
+          (ev?'<span class="evidence">根拠：「'+esc(ev.quote)+"」</span>":"")+
+          "</span></label></li>";
+      }).join("")+"</ul>";
+    if(extracted.cautions.length>0){
+      html+='<div class="cautions"><p>⚠ 確認したい注意点</p><ul>'+
+        extracted.cautions.map(function(c){return "<li>"+esc(c)+"</li>";}).join("")+"</ul></div>";
+    }
+    var count=found.filter(function(f){return importChecked[f.key];}).length;
+    html+='<button type="button" class="apply-btn" id="apply-extract-btn"'+
+      (count===0?" disabled":"")+">✓ 選んだ"+count+"項目を入力欄に反映</button>"+
+      '<p class="applied-note" id="applied-note" role="status"></p>';
+  }
+  html+="</div>";
+  $("extract-result").innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-extract-check]"),function(box){
+    box.addEventListener("change",function(){
+      importChecked[box.getAttribute("data-extract-check")]=box.checked;
+      var n=Object.keys(importChecked).filter(function(k){return importChecked[k];}).length;
+      var btn=$("apply-extract-btn");
+      if(btn){btn.disabled=n===0;btn.textContent="✓ 選んだ"+n+"項目を入力欄に反映";}
+    });
+  });
+  var applyBtn=$("apply-extract-btn");
+  if(applyBtn) applyBtn.addEventListener("click",applyExtracted);
+}
+function applyExtracted(){
+  if(!importResult) return;
+  var e=importResult.extracted, applied=0;
+  EXTRACT_FIELDS.forEach(function(f){
+    if(!importChecked[f.key]||f.format(e)==null) return;
+    var el=formField(f.field);
+    if(!el) return;
+    if(f.key==="flextime") el.checked=!!e.flextime;
+    else if(f.key==="companyName") el.value=e.companyName;
+    else el.value=String(e[f.key]);
+    applied++;
+  });
+  if(importResult.sourceUrl){
+    var memo=formField("memo");
+    if(memo&&memo.value.indexOf(importResult.sourceUrl)<0){
+      memo.value=memo.value.trim()?
+        memo.value.replace(/\s+$/,"")+"\n出典: "+importResult.sourceUrl:
+        "出典: "+importResult.sourceUrl;
+    }
+  }
+  var note=$("applied-note");
+  if(note) note.textContent=applied+"項目を入力欄に反映しました。下の入力欄を確認して、必要なら修正してから追加してください。"+
+    (importResult.sourceUrl?"出典URLはメモ欄に追記しました。":"");
+}
+function importError(msg){var el=$("import-error");if(el)el.textContent=msg||"";}
+function runExtractFromText(raw,sourceUrl,sourceTitle){
+  importError("");
+  var extracted=extractConditions(raw,sourceTitle);
+  showExtractResult(extracted,sourceUrl,sourceTitle);
+}
+function runFromCopied(raw){
+  var payload=parseClipboardPayload(raw);
+  if(payload.text.length<30){
+    importError("コピーした内容が短すぎます。採用ページでブックマークの「労働条件を読み取る」を押してから、もう一度試してください。条件の部分を手動でコピーしても読み取れます。");
+    return;
+  }
+  var note=$("clip-note");
+  if(note) note.textContent=payload.fromBookmarklet?
+    "ブックマークボタンでコピーしたページを読み取りました。":"コピーしたテキストを読み取りました。";
+  runExtractFromText(payload.text.slice(0,58000),payload.sourceUrl,payload.sourceTitle);
+}
+function htmlToPlainText(html){
+  var doc=new DOMParser().parseFromString(html,"text/html");
+  Array.prototype.forEach.call(
+    doc.querySelectorAll("script,style,noscript,iframe,svg"),
+    function(el){el.remove();});
+  Array.prototype.forEach.call(
+    doc.querySelectorAll("p,div,section,article,li,tr,h1,h2,h3,h4,h5,h6,dt,dd,table,ul,ol"),
+    function(el){el.appendChild(doc.createTextNode("\n"));});
+  Array.prototype.forEach.call(doc.querySelectorAll("td,th"),
+    function(el){el.appendChild(doc.createTextNode(" | "));});
+  var text=doc.body?doc.body.textContent:"";
+  return {title:doc.title||"",text:text.replace(/[ \t　]+/g," ").replace(/\n{3,}/g,"\n\n").trim()};
+}
+/* 中継サービス（r.jina.ai）の返答テキストを、タイトルと本文に分ける */
+function parseReaderText(raw){
+  var text=String(raw||"");
+  var title="";
+  var titleMatch=text.match(/^Title:\s*(.+)$/m);
+  if(titleMatch) title=titleMatch[1].trim();
+  var marker=text.indexOf("Markdown Content:");
+  if(marker>=0) text=text.slice(marker+"Markdown Content:".length);
+  text=text
+    .replace(/!\[[^\]]*\]\([^)]*\)/g,"")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g,"$1")
+    .replace(/^#{1,6}\s*/gm,"")
+    .replace(/^\s*[*+-]\s+/gm,"")
+    .replace(/[ \t　]+/g," ")
+    .replace(/\n{3,}/g,"\n\n")
+    .trim();
+  return {title:title,text:text};
+}
+/* 中継サービスの返答形式ごとの変換 */
+function parseAllOriginsGet(raw){
+  var data=JSON.parse(raw);
+  if(!data||typeof data.contents!=="string"||!data.contents)
+    throw new Error("中継サービスから本文を受け取れませんでした。");
+  return htmlToPlainText(data.contents);
+}
+function parseMicrolink(raw){
+  var data=JSON.parse(raw);
+  var d=data&&data.data;
+  if(!d||typeof d.html!=="string"||!d.html)
+    throw new Error("中継サービスから本文を受け取れませんでした。");
+  var parsed=htmlToPlainText(d.html);
+  if(d.title) parsed.title=d.title;
+  return parsed;
+}
+function countFoundFields(extracted){
+  var n=0;
+  EXTRACT_FIELDS.forEach(function(f){if(f.format(extracted)!=null)n++;});
+  return n;
+}
+function fetchRouteText(route,controllers){
+  var controller=("AbortController" in window)?new AbortController():null;
+  if(controller) controllers.push(controller);
+  var timer=controller?setTimeout(function(){controller.abort();},route.ms):null;
+  var opts={credentials:"omit"};
+  if(controller) opts.signal=controller.signal;
+  return fetch(route.fetchUrl,opts)
+    .then(function(res){
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      return res.text();
+    })
+    .then(function(body){
+      if(timer) clearTimeout(timer);
+      return body;
+    },function(err){
+      if(timer) clearTimeout(timer);
+      throw err;
+    });
+}
+function runExtractFromUrl(){
+  var input=$("import-url"), btn=$("url-run-btn"), status=$("import-status");
+  var raw=input.value.trim();
+  importError("");
+  if(status) status.textContent="";
+  if(!raw){importError("採用ページのURLを入力してください。");return;}
+  var url;
+  try{
+    url=new URL(/^https?:\/\//i.test(raw)?raw:"https://"+raw);
+  }catch(err){
+    importError("URLの形式が正しくありません。採用ページのURLをそのまま貼り付けてください。");
+    return;
+  }
+  var host=url.hostname.toLowerCase();
+  if(url.username||url.password||host==="localhost"||host.endsWith(".local")||
+     /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)){
+    importError("このURLは読み取れません。公開されている採用ページのURLを貼り付けてください。");
+    return;
+  }
+  var target=url.toString(), enc=encodeURIComponent(target);
+  $("extract-result").innerHTML="";
+  btn.disabled=true;btn.textContent="読み取り中…";
+  if(status) status.textContent="複数の経路で同時に読み取っています。数秒〜十数秒かかることがあります。";
+
+  /* 多くの採用サイトはブラウザからの直接読み取りを許可していない（CORS）ため、
+     直接取得と複数の外部中継サービスを同時に試し、条件を読み取れた経路を採用する。
+     中継サービスは混雑時に失敗することがあるので、1経路ずつ順番に試す方式はやめた。
+     返ってきた本文から条件が1つも拾えない経路（エラーページ等）は採用しない。 */
+  function makeRoutes(retry){
+    var bust=retry?"&_="+Date.now():"";
+    var routes=[
+      {fetchUrl:"https://api.corsproxy.link/?url="+enc+bust,ms:12000,parse:htmlToPlainText},
+      {fetchUrl:"https://api.microlink.io/?url="+enc+
+        "&data.html.selector=body&data.html.type=html"+(retry?"&force=true":""),
+       ms:15000,parse:parseMicrolink},
+      {fetchUrl:"https://r.jina.ai/"+target,ms:15000,parse:parseReaderText},
+      {fetchUrl:"https://api.allorigins.win/raw?url="+enc+bust,ms:12000,parse:htmlToPlainText}
+    ];
+    if(!retry){
+      routes.push(
+        {fetchUrl:target,ms:6000,parse:htmlToPlainText},
+        {fetchUrl:"https://api.allorigins.win/get?url="+enc,ms:12000,parse:parseAllOriginsGet},
+        {fetchUrl:"https://api.codetabs.com/v1/proxy?quest="+enc,ms:12000,parse:htmlToPlainText}
+      );
+    }
+    return routes;
+  }
+  function attemptRound(retry,done){
+    var routes=makeRoutes(retry), controllers=[], settled=0, finished=false, best=null;
+    function finish(){
+      if(finished) return;
+      finished=true;
+      controllers.forEach(function(c){try{c.abort();}catch(e){}});
+      done(best);
+    }
+    routes.forEach(function(route){
+      fetchRouteText(route,controllers)
+        .then(function(body){
+          if(finished) return;
+          var parsed=route.parse(body);
+          if(!parsed.text||parsed.text.length<30)
+            throw new Error("ページから文字を読み取れませんでした。");
+          var extracted=extractConditions(parsed.text,parsed.title||null);
+          var count=countFoundFields(extracted);
+          if(count>0&&(!best||count>best.count))
+            best={count:count,parsed:parsed,extracted:extracted};
+          if(count>=2){finish();return;}
+          settled++;
+          if(settled>=routes.length) finish();
+        })
+        .catch(function(){
+          if(finished) return;
+          settled++;
+          if(settled>=routes.length) finish();
+        });
+    });
+  }
+  function succeed(best){
+    btn.disabled=false;btn.textContent="読み取る";
+    if(status) status.textContent="";
+    showExtractResult(best.extracted,target,best.parsed.title||null);
+  }
+  function fail(){
+    btn.disabled=false;btn.textContent="読み取る";
+    importError("このページは読み取れませんでした（サイト側の制限、ログインが必要、または中継サービスが混み合っている場合があります）。"+
+      "少し時間をおいてもう一度「読み取る」を押すか、採用ページを開いて「ワンクリック」で読み取るか、"+
+      "条件の部分をコピーして「テキスト貼り付け」を使ってください。");
+    if(status){
+      status.innerHTML='<a href="'+esc(target)+'" target="_blank" rel="noopener noreferrer">'+
+        "対象ページを新しいタブで開く</a>（開いたページで条件の部分をコピーして「テキスト貼り付け」に貼ると読み取れます）";
+    }
+  }
+  attemptRound(false,function(best){
+    if(best){succeed(best);return;}
+    if(status) status.textContent="まだ読み取れていません。別の経路でもう一度試しています…";
+    setTimeout(function(){
+      attemptRound(true,function(best2){
+        if(best2) succeed(best2); else fail();
+      });
+    },1200);
+  });
+}
+function initImportPanel(){
+  importResult=null;importChecked={};
+  Array.prototype.forEach.call(document.querySelectorAll("[data-import-tab]"),function(tabBtn){
+    tabBtn.addEventListener("click",function(){
+      var mode=tabBtn.getAttribute("data-import-tab");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-import-tab]"),function(b){
+        b.setAttribute("aria-pressed",String(b===tabBtn));
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-import-pane]"),function(p){
+        p.hidden=p.getAttribute("data-import-pane")!==mode;
+      });
+    });
+  });
+  $("url-run-btn").addEventListener("click",runExtractFromUrl);
+  $("import-url").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();runExtractFromUrl();}
+  });
+  $("text-run-btn").addEventListener("click",function(){
+    var text=$("import-text").value;
+    if(text.trim().length<30){
+      importError("募集要項の条件が書かれた部分をまとめて貼り付けてください。");
+      return;
+    }
+    runExtractFromText(text,null,null);
+  });
+  $("clip-read-btn").addEventListener("click",function(){
+    importError("");
+    var note=$("clip-note");if(note)note.textContent="";
+    if(!navigator.clipboard||!navigator.clipboard.readText){
+      if(note)note.textContent="この画面ではクリップボードを自動で読めませんでした。下の欄に貼り付けると、そのまま自動で読み取ります。";
+      return;
+    }
+    navigator.clipboard.readText().then(function(raw){
+      if(!raw.trim()){
+        importError("クリップボードが空でした。先に採用ページでブックマークの「労働条件を読み取る」を押してください。");
+        return;
+      }
+      runFromCopied(raw);
+    }).catch(function(){
+      if(note)note.textContent="クリップボードの読み取りが許可されませんでした。下の欄に貼り付けると、そのまま自動で読み取ります。";
+    });
+  });
+  var paste=$("oneclick-paste");
+  paste.addEventListener("paste",function(e){
+    var raw=(e.clipboardData||window.clipboardData).getData("text");
+    if(raw.trim().length>=30){
+      e.preventDefault();
+      paste.value=raw.slice(0,2000);
+      $("paste-run-btn").hidden=false;
+      runFromCopied(raw);
+    }
+  });
+  paste.addEventListener("input",function(){
+    $("paste-run-btn").hidden=paste.value.trim().length<30;
+  });
+  $("paste-run-btn").addEventListener("click",function(){runFromCopied(paste.value);});
+
+  var link=$("bookmarklet-link"), code=$("bookmarklet-code");
+  link.setAttribute("href",BOOKMARKLET);
+  code.value=BOOKMARKLET;
+  link.addEventListener("click",function(e){
+    e.preventDefault();
+    $("setup-note").textContent="これはドラッグ用ボタンです。ブックマークバーへドラッグするか、スマホでは下のコードをコピーして設置してください。";
+  });
+  link.addEventListener("dragstart",function(){setupDoneSession=true;});
+  code.addEventListener("focus",function(){code.select();});
+  $("copy-code-btn").addEventListener("click",function(){
+    var btn=this;
+    function done(){
+      btn.textContent="コピーしました";
+      setupDoneSession=true;
+      $("setup-note").textContent="";
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(BOOKMARKLET).then(done).catch(function(){
+        code.focus();code.select();
+        $("setup-note").textContent="自動でコピーできませんでした。選択されたコードを手動でコピーしてください。";
+      });
+    }else{
+      code.focus();code.select();
+      $("setup-note").textContent="選択されたコードを手動でコピーしてください。";
+    }
+  });
+}
+
+/* ---------- データのファイル保存・読み込み ---------- */
+function exportData(){
+  if(state.companies.length===0){notice("まだ企業が登録されていません。追加してから保存してください。");return;}
+  var payload={app:"roudi-compare",version:1,exportedAt:new Date().toISOString(),
+    companies:state.companies,weights:state.weights,selected:state.selected};
+  var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="労働条件比較データ.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  notice(state.companies.length+"社のデータをファイルに保存しました。次回「ファイルから読み込む」で続きから使えます。");
+}
+function sanitizeCompany(raw,id){
+  if(!raw||typeof raw!=="object") return null;
+  var name=String(raw.name||"").trim().slice(0,100);
+  if(!name) return null;
+  function num(v,max){
+    var n=Number(v);
+    return (v==null||v===""||!isFinite(n)||n<0||n>max)?null:n;
+  }
+  function str(v,max){return String(v==null?"":v).slice(0,max);}
+  function score(v){
+    var n=Math.round(Number(v));
+    return isFinite(n)?Math.min(5,Math.max(1,n)):3;
+  }
+  var holidays=num(raw.holidays,365),housing=num(raw.housingAllowanceYen,1000000);
+  return {
+    id:id,name:name,
+    industry:str(raw.industry,60),jobType:str(raw.jobType,60),
+    status:STATUSES.indexOf(raw.status)>=0?raw.status:"検討中",
+    deadline:/^\d{4}-\d{2}-\d{2}$/.test(raw.deadline||"")?raw.deadline:null,
+    monthlySalaryMan:num(raw.monthlySalaryMan,1000),
+    bonusMonths:num(raw.bonusMonths,24),
+    annualSalaryMan:num(raw.annualSalaryMan,10000),
+    housingAllowanceYen:housing==null?null:Math.round(housing),
+    holidays:holidays==null?null:Math.round(holidays),
+    overtimeHours:num(raw.overtimeHours,200),
+    fixedOvertimeHours:num(raw.fixedOvertimeHours,200),
+    location:str(raw.location,100),
+    remote:REMOTES.indexOf(raw.remote)>=0?raw.remote:"不明",
+    flextime:!!raw.flextime,
+    transfer:TRANSFERS.indexOf(raw.transfer)>=0?raw.transfer:"不明",
+    scoreSalary:score(raw.scoreSalary),scoreWorklife:score(raw.scoreWorklife),
+    scoreLocation:score(raw.scoreLocation),scoreGrowth:score(raw.scoreGrowth),
+    scoreStability:score(raw.scoreStability),scoreFit:score(raw.scoreFit),
+    pros:str(raw.pros,2000),cons:str(raw.cons,2000),memo:str(raw.memo,4000)
+  };
+}
+function importData(file){
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var data=JSON.parse(String(reader.result||""));
+      var list=Array.isArray(data)?data:data.companies;
+      if(!Array.isArray(list)) throw new Error("形式が違います");
+      var companies=[];
+      list.forEach(function(raw){
+        var c=sanitizeCompany(raw,companies.length+1);
+        if(c) companies.push(c);
+      });
+      if(companies.length===0) throw new Error("企業データがありません");
+      state.companies=companies;
+      state.nextId=companies.length+1;
+      if(data.weights&&typeof data.weights==="object"){
+        DIMS.forEach(function(d){
+          var w=Math.round(Number(data.weights[d.key]));
+          if(isFinite(w)) state.weights[d.key]=Math.min(5,Math.max(0,w));
+        });
+      }
+      var sel=Array.isArray(data.selected)?data.selected:[];
+      state.selected=sel.filter(function(id){
+        return companies.some(function(c){return c.id===id;});
+      }).slice(0,4);
+      if(state.selected.length===0)
+        state.selected=companies.slice(0,4).map(function(c){return c.id;});
+      state.filter="すべて";state.confirmDeleteId=null;
+      renderWeights();render();
+      notice(companies.length+"社のデータを読み込みました。");
+    }catch(err){
+      notice("ファイルを読み込めませんでした。「ファイルに保存」で書き出したJSONファイルを選んでください。");
+    }
+  };
+  reader.onerror=function(){notice("ファイルを読み込めませんでした。もう一度試してください。");};
+  reader.readAsText(file);
+}
+
+/* ---------- イベント ---------- */
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-filter],[data-toggle-compare],[data-edit],[data-ask-delete],[data-delete],[data-cancel-delete],[data-open-add],[data-open-oneclick]");
+  if(!t) return;
+  if(t.hasAttribute("data-open-add")){openForm(null,"url");}
+  else if(t.hasAttribute("data-open-oneclick")){openForm(null,"oneclick");}
+  else if(t.hasAttribute("data-filter")){state.filter=t.getAttribute("data-filter");renderChips();renderCards();}
+  else if(t.hasAttribute("data-toggle-compare")){
+    var id=Number(t.getAttribute("data-toggle-compare"));
+    var i=state.selected.indexOf(id);
+    if(i>=0){state.selected.splice(i,1);notice("");}
+    else if(state.selected.length>=4){notice("比較できるのは4社までです。どれか外してから追加してください。");return;}
+    else{state.selected.push(id);notice("");}
+    renderCards();renderCompare();
+  }
+  else if(t.hasAttribute("data-edit")){
+    var c=state.companies.find(function(x){return x.id===Number(t.getAttribute("data-edit"));});
+    if(c) openForm(c);
+  }
+  else if(t.hasAttribute("data-ask-delete")){
+    state.confirmDeleteId=Number(t.getAttribute("data-ask-delete"));renderCards();
+  }
+  else if(t.hasAttribute("data-cancel-delete")){state.confirmDeleteId=null;renderCards();}
+  else if(t.hasAttribute("data-delete")){
+    var did=Number(t.getAttribute("data-delete"));
+    var dc=state.companies.find(function(x){return x.id===did;});
+    state.companies=state.companies.filter(function(x){return x.id!==did;});
+    state.selected=state.selected.filter(function(x){return x!==did;});
+    state.confirmDeleteId=null;
+    notice(dc?"「"+dc.name+"」を削除しました。":"");
+    render();
+  }
+});
+$("sort").addEventListener("change",function(){state.sort=this.value;renderCards();});
+$("weights-toggle").addEventListener("click",function(){
+  var panel=$("weights-panel"), open=panel.hidden;
+  panel.hidden=!open;
+  this.setAttribute("aria-expanded",String(open));
+  this.textContent=open?"重み付け ▴":"重み付け ▾";
+});
+$("weights").addEventListener("input",function(e){
+  var key=e.target.getAttribute("data-weight");
+  if(!key) return;
+  state.weights[key]=Number(e.target.value);
+  e.target.parentNode.querySelector("output").textContent=e.target.value;
+  renderHero();renderCards();renderCompare();
+});
+$("add-btn").addEventListener("click",function(){openForm(null,"url");});
+$("oneclick-btn").addEventListener("click",function(){openForm(null,"oneclick");});
+$("export-btn").addEventListener("click",exportData);
+$("import-btn").addEventListener("click",function(){$("import-file").click();});
+$("import-file").addEventListener("change",function(){
+  if(this.files&&this.files[0]) importData(this.files[0]);
+  this.value="";
+});
+var resetArmed=false;
+$("reset-btn").addEventListener("click",function(){
+  if(state.companies.length===0){notice("消す入力はありません。");return;}
+  if(!resetArmed){
+    resetArmed=true;
+    this.textContent="本当にすべて消す？";
+    notice("入力した企業をすべて消します。よければもう一度押してください（ファイルに保存済みのデータは残ります）。");
+    setTimeout(function(){
+      resetArmed=false;
+      $("reset-btn").textContent="入力をすべて消す";
+    },6000);
+    return;
+  }
+  resetArmed=false;
+  this.textContent="入力をすべて消す";
+  state.companies=[];
+  state.weights={salary:3,worklife:3,location:2,growth:3,stability:2,fit:3};
+  state.filter="すべて";state.sort="score";$("sort").value="score";
+  state.selected=[];state.confirmDeleteId=null;state.nextId=1;
+  renderWeights();render();
+  notice("入力をすべて消しました。");
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&$("modal-root").innerHTML) closeForm();
+});
+
+renderWeights();
+render();
+</script>
+</body>
+</html>
