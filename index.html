@@ -988,7 +988,7 @@ function extractConditions(rawText,sourceTitle){
   if(m){
     var annual=amountToMan(m[1]);
     if(annual>=150&&annual<=10000){
-      e.annualSalaryMan=Math.round(annual*10)/10;
+      e.annualSalaryMan=Math.round(annual*1000)/1000;
       evidence("annualSalaryMan",m.index);
       if(/モデル年収|理論年収/.test(m[0]))
         caution("年収はモデル年収・理論年収です。年齢・役職や賞与の前提などの条件を確認してください。");
