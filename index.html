@@ -367,7 +367,7 @@ textarea.import-input{resize:vertical;line-height:1.6}
   <footer>
     条件は労働条件通知書・雇用契約書、募集要項・マイページ、面談での質問で確認できます。<br>
     入力したデータはこの端末のブラウザに自動保存されます。別の端末へ移すときは「ファイルに保存／ファイルから読み込む」を使ってください。<br>
-    使ってみた感想を<a href="https://docs.google.com/forms/d/e/1FAIpQLScyhxvFraBNcHlINcLAtf3G0FnGlmM7zvVpm-vm_PwhbkrqlA/viewform" target="_blank" rel="noopener">フィードバックフォーム</a>で教えてください（1分で終わります）。
+    アクセス数の計測にGoatCounterを使っています（クッキーなし・個人の特定なし）。使ってみた感想を<a href="https://docs.google.com/forms/d/e/1FAIpQLScyhxvFraBNcHlINcLAtf3G0FnGlmM7zvVpm-vm_PwhbkrqlA/viewform" target="_blank" rel="noopener">フィードバックフォーム</a>で教えてください（1分で終わります）。
   </footer>
 </main>
 
@@ -713,6 +713,12 @@ $("checks").innerHTML=CHECKS.map(function(item,i){
 }).join("");
 
 function notice(msg){$("notice").textContent=msg||"";}
+function trackEvent(name){
+  try{
+    if(window.goatcounter&&window.goatcounter.count)
+      window.goatcounter.count({path:"event-"+name,event:true});
+  }catch(e){}
+}
 function render(){
   persist();
   renderHero();renderChips();renderCards();renderCompare();
@@ -843,7 +849,7 @@ function submitForm(e){
       values.id=state.nextId++;
       state.companies.push(values);
       if(state.selected.length<4) state.selected.push(values.id);
-      notice("「"+name+"」を追加しました。");
+      notice("「"+name+"」を追加しました。");trackEvent("company-added");
     }else{
       var idx=state.companies.findIndex(function(c){return c.id===editingId;});
       values.id=editingId;
@@ -1279,6 +1285,7 @@ function showExtractResult(extracted,sourceUrl,sourceTitle){
     html+='<p class="found" style="font-weight:400">条件を読み取れませんでした。募集要項（給与・休日などが書かれたページ）か、'+
       "「テキスト貼り付け」で条件の部分をまとめて貼って試してください。</p>";
   }else{
+    trackEvent("conditions-read");
     html+='<p class="found">'+found.length+"項目を読み取りました。反映する項目を選んでください。</p>"+
       '<ul class="extract-list">'+found.map(function(f){
         var ev=null;
@@ -1878,5 +1885,6 @@ restore();
 renderWeights();
 render();
 </script>
+<script data-goatcounter="https://misonikomiudonn.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
