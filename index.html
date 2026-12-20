@@ -107,6 +107,8 @@ main{max-width:72rem;margin:0 auto;padding:1rem 1rem 7rem}
 .meta p{margin:0}
 .meta .dim{color:var(--dim)}
 .meta .urgent{color:var(--stamp);font-weight:600}
+.card.deadline-soon{border:2px solid var(--stamp)}
+.deadline-badge{display:inline-block;background:var(--stamp);color:#fff;border-radius:999px;padding:.1rem .6rem;font-size:.75rem;font-weight:700;margin-left:.5rem}
 .pros b{color:var(--good)} .cons b{color:var(--stamp)}
 .card-actions{margin-top:1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .compare-btn{border:0;border-radius:.6rem;padding:.55rem .8rem;font-size:.875rem;font-weight:700;
@@ -412,6 +414,13 @@ function hourlyYen(c){
   if(hours<=0) return null;
   return Math.round(a.value*10000/hours);
 }
+function takeHomeMan(c){
+  var a=annualMan(c);
+  if(!a) return null;
+  var v=a.value;
+  var rate=v<300?0.85:v<400?0.82:v<500?0.80:v<600?0.78:v<800?0.76:v<1000?0.74:0.72;
+  return Math.round(v*rate*10)/10;
+}
 function score100(c,w){
   var num=0,den=0;
   DIMS.forEach(function(d){num+=c[d.scoreKey]*w[d.key];den+=5*w[d.key];});
@@ -440,7 +449,7 @@ function deadlineText(c){
   var d=daysUntil(c.deadline), date=c.deadline.replace(/-/g,"/");
   if(d<0) return {text:"承諾期限 "+date+"（"+(-d)+"日超過）",urgent:true};
   if(d===0) return {text:"承諾期限は今日 "+date,urgent:true};
-  return {text:"承諾期限 "+date+"（あと"+d+"日）",urgent:d<=7};
+  return {text:"承諾期限 "+date+"（あと"+d+"日）",urgent:d<=14};
 }
 
 /* ---------- 描画 ---------- */
@@ -537,9 +546,10 @@ function renderCards(){
       ["賞与",c.bonusMonths!=null?fmtNum(c.bonusMonths,"ヶ月分"):"—"],
       ["年間休日",fmtNum(c.holidays,"日")],
       ["月平均残業",fmtNum(c.overtimeHours,"時間")],
-      ["実質時給",h!=null?h.toLocaleString()+"円":"—"]
+      ["実質時給",h!=null?h.toLocaleString()+"円":"—"],
+      ["手取り概算（年）",takeHomeMan(c)!=null?"約"+fmtMan(takeHomeMan(c)):"—"]
     ];
-    var html='<article class="card'+(inCompare?" in-compare":"")+(c.status==="辞退"?" declined":"")+'">'+
+    var html='<article class="card'+(inCompare?" in-compare":"")+(c.status==="辞退"?" declined":"")+((dl&&dl.urgent&&c.status!=="辞退")?" deadline-soon":"")+'">'+
       '<div class="card-head"><div class="grow"><h3 class="mincho">'+esc(c.name)+"</h3>"+
       '<p class="sub">'+esc([c.industry,c.jobType].filter(Boolean).join("・")||"業種・職種未入力")+"</p></div>"+
       '<span class="stamp'+(isOffer?"":" stamp-dim")+'">'+esc(c.status)+"</span></div>"+
@@ -551,7 +561,7 @@ function renderCards(){
       '<div class="meta">'+
       '<p class="dim">勤務地：'+esc(c.location||"勤務地未入力")+"・"+esc(c.remote)+"・"+esc(c.transfer)+
         (c.flextime?"・フレックス":"")+"</p>"+
-      (dl?'<p class="'+(dl.urgent?"urgent":"dim")+'">'+(dl.urgent?"⚠ ":"")+esc(dl.text)+"</p>":"")+
+      (dl?'<p class="'+(dl.urgent?"urgent":"dim")+'">'+(dl.urgent?"⚠ ":"")+esc(dl.text)+(dl.urgent&&c.status!=="辞退"?'<span class="deadline-badge">期限が近い</span>':"")+"</p>":"")+
       (c.pros?'<p class="pros"><b>良い点</b> '+esc(c.pros)+"</p>":"")+
       (c.cons?'<p class="cons"><b>気になる点</b> '+esc(c.cons)+"</p>":"")+
       "</div>";
@@ -579,6 +589,9 @@ var COMPARE_ROWS=[
   {group:"給与",label:"想定年収",text:function(c){var a=annualMan(c);
      return a?fmtMan(a.value)+(a.estimated?"（推定）":""):"—";},
    numeric:function(c){var a=annualMan(c);return a?a.value:null;},better:"high"},
+  {group:"給与",label:"手取り概算（年）",text:function(c){var t=takeHomeMan(c);
+     return t!=null?"約"+fmtMan(t):"—";},
+   numeric:function(c){return takeHomeMan(c);},better:"high"},
   {group:"給与",label:"住宅手当",text:function(c){
      return c.housingAllowanceYen!=null?c.housingAllowanceYen.toLocaleString()+"円/月":"—";},
    numeric:function(c){return c.housingAllowanceYen;},better:"high"},
@@ -678,7 +691,8 @@ function renderCompare(){
           esc(c.name)+' <b class="tnum">'+score100(c,state.weights)+"</b></span>";
       }).join("")+"</div>"+
       '<div class="radar-wrap">'+radarSVG(companies)+"</div>"+
-      '<p class="formula">実質時給 = 想定年収 ÷（（365 − 年間休日）× 8時間 + 月平均残業 × 12ヶ月）。'+
+      '<p style="margin:.8rem 0 0"><button type="button" class="btn" id="share-img-btn">比較結果を画像で保存</button></p>'+
+      '<p class="formula">手取り概算は年収帯ごとの目安率で計算した概算です。実質時給 = 想定年収 ÷（（365 − 年間休日）× 8時間 + 月平均残業 × 12ヶ月）。'+
       "年収が未入力の場合は月給 ×（12 + 賞与ヶ月）で推定しています。</p></div>"+
     '<div><div class="box">'+head+body+"</div>"+
     '<p class="best-note">● はその項目で最も条件が良い会社です（数値が入っている項目のみ）。</p></div>'+
@@ -1722,6 +1736,61 @@ function importData(file){
   reader.onerror=function(){notice("ファイルを読み込めませんでした。もう一度試してください。");};
   reader.readAsText(file);
 }
+
+/* ---------- 比較結果の共有用画像 ---------- */
+function saveShareImage(){
+  var companies=state.companies.filter(function(c){return state.selected.indexOf(c.id)>=0;});
+  if(companies.length<2){notice("画像にするには2社以上を比較に入れてください。");return;}
+  var rows=[
+    ["総合スコア",function(c){return score100(c,state.weights)+" / 100";}],
+    ["想定年収",function(c){var a=annualMan(c);return a?fmtMan(a.value):"—";}],
+    ["手取り概算（年）",function(c){var t=takeHomeMan(c);return t!=null?"約"+fmtMan(t):"—";}],
+    ["月給",function(c){return fmtMan(c.monthlySalaryMan);}],
+    ["賞与",function(c){return c.bonusMonths!=null?fmtNum(c.bonusMonths,"ヶ月分"):"—";}],
+    ["年間休日",function(c){return fmtNum(c.holidays,"日");}],
+    ["月平均残業",function(c){return fmtNum(c.overtimeHours,"時間");}],
+    ["実質時給",function(c){var h=hourlyYen(c);return h!=null?h.toLocaleString()+"円":"—";}],
+    ["勤務地",function(c){return c.location||"—";}],
+    ["転勤",function(c){return c.transfer;}]
+  ];
+  var W=1200,H=180+rows.length*64+90;
+  var cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  var x=cv.getContext("2d");
+  x.fillStyle="#fffdf7";x.fillRect(0,0,W,H);
+  x.fillStyle="#1c1917";x.font="bold 40px sans-serif";
+  x.fillText("内定・労働条件比較",48,70);
+  x.font="24px sans-serif";x.fillStyle="#78716c";
+  x.fillText("karibaekuchu-rgb.github.io/shuukatu",48,112);
+  var labelW=300,colW=(W-96-labelW)/companies.length;
+  companies.forEach(function(c,i){
+    x.fillStyle=COLORS[i%COLORS.length];
+    x.font="bold 30px sans-serif";
+    var name=c.name.length>10?c.name.slice(0,10)+"…":c.name;
+    x.fillText(name,48+labelW+i*colW+16,168);
+  });
+  rows.forEach(function(row,ri){
+    var y=180+ri*64;
+    if(ri%2===0){x.fillStyle="#f5f0e6";x.fillRect(48,y,W-96,64);}
+    x.fillStyle="#57534e";x.font="26px sans-serif";
+    x.fillText(row[0],64,y+42);
+    companies.forEach(function(c,i){
+      x.fillStyle="#1c1917";x.font="bold 28px sans-serif";
+      var t=String(row[1](c));
+      if(t.length>12)t=t.slice(0,12)+"…";
+      x.fillText(t,48+labelW+i*colW+16,y+42);
+    });
+  });
+  x.fillStyle="#78716c";x.font="22px sans-serif";
+  x.fillText("手取り概算は目安です。条件は各社の募集要項で確認してください。",48,H-36);
+  var a=document.createElement("a");
+  a.href=cv.toDataURL("image/png");
+  a.download="労働条件比較.png";
+  document.body.appendChild(a);a.click();a.remove();
+  notice("比較結果の画像を保存しました。");
+}
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.id==="share-img-btn") saveShareImage();
+});
 
 /* ---------- イベント ---------- */
 document.addEventListener("click",function(e){
