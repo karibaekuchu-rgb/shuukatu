@@ -364,7 +364,7 @@ textarea.import-input{resize:vertical;line-height:1.6}
 
   <footer>
     条件は労働条件通知書・雇用契約書、募集要項・マイページ、面談での質問で確認できます。<br>
-    入力したデータは「ファイルに保存」で持ち帰り、次回「ファイルから読み込む」で続きから使えます。
+    入力したデータはこの端末のブラウザに自動保存されます。別の端末へ移すときは「ファイルに保存／ファイルから読み込む」を使ってください。
   </footer>
 </main>
 
@@ -699,6 +699,7 @@ $("checks").innerHTML=CHECKS.map(function(item,i){
 
 function notice(msg){$("notice").textContent=msg||"";}
 function render(){
+  persist();
   renderHero();renderChips();renderCards();renderCompare();
 }
 
@@ -1598,6 +1599,40 @@ function initImportPanel(){
   });
 }
 
+/* ---------- 端末内への自動保存 ---------- */
+var STORAGE_KEY="roudou-jouken-hikaku-v1";
+function persist(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+      companies:state.companies,weights:state.weights,
+      selected:state.selected,nextId:state.nextId}));
+  }catch(e){}
+}
+function restore(){
+  try{
+    var data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+    if(!data||!Array.isArray(data.companies)) return;
+    var companies=[];
+    data.companies.forEach(function(raw){
+      var id=Number(raw&&raw.id);
+      var c=sanitizeCompany(raw,isFinite(id)&&id>0?id:companies.length+1);
+      if(c) companies.push(c);
+    });
+    state.companies=companies;
+    state.nextId=companies.reduce(function(m,c){return Math.max(m,c.id);},0)+1;
+    if(data.weights&&typeof data.weights==="object"){
+      DIMS.forEach(function(d){
+        var w=Math.round(Number(data.weights[d.key]));
+        if(isFinite(w)) state.weights[d.key]=Math.min(5,Math.max(0,w));
+      });
+    }
+    var sel=Array.isArray(data.selected)?data.selected:[];
+    state.selected=sel.filter(function(id){
+      return companies.some(function(c){return c.id===id;});
+    }).slice(0,4);
+  }catch(e){}
+}
+
 /* ---------- データのファイル保存・読み込み ---------- */
 function exportData(){
   if(state.companies.length===0){notice("まだ企業が登録されていません。追加してから保存してください。");return;}
@@ -1731,6 +1766,7 @@ $("weights").addEventListener("input",function(e){
   var key=e.target.getAttribute("data-weight");
   if(!key) return;
   state.weights[key]=Number(e.target.value);
+  persist();
   e.target.parentNode.querySelector("output").textContent=e.target.value;
   renderHero();renderCards();renderCompare();
 });
@@ -1768,6 +1804,7 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&$("modal-root").innerHTML) closeForm();
 });
 
+restore();
 renderWeights();
 render();
 </script>
