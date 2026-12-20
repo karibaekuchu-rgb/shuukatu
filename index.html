@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>内定・労働条件比較アプリ</title>
+<title>内定・労働条件比較アプリ｜想定年収・手取り・実質時給で比較</title>
+<meta name="description" content="就活生向けの無料アプリ。採用ページのURLを貼ると給与・賞与・休日・残業を自動で読み取り、想定年収・手取り概算・実質時給と重み付けスコアで内定先を比較できます。入力は自分の端末にだけ保存されます。">
+<meta property="og:title" content="内定・労働条件比較アプリ">
+<meta property="og:description" content="採用ページのURLを貼るだけで労働条件を読み取り、想定年収・手取り概算・実質時給で比較。就活生が作った無料アプリ。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://misonikomiudonn.github.io/shuukatu/">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -308,6 +314,11 @@ textarea.import-input{resize:vertical;line-height:1.6}
       <p class="kicker">労働条件を、並べて比べる</p>
       <h1 class="mincho">給与だけでは、決められない。</h1>
       <p class="lead">内定・内々定先の月給、賞与、年間休日、残業、勤務地、転勤の有無を並べると、想定年収と「実質時給」を自動で計算し、あなたの優先順位で重み付けした総合スコアで横並び比較できます。</p>
+      <p class="share-bar">
+        <a class="btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=%E5%86%85%E5%AE%9A%E5%85%88%E3%81%AE%E5%8A%B4%E5%83%8D%E6%9D%A1%E4%BB%B6%E3%82%92%E6%AF%94%E8%BC%83%E3%81%A7%E3%81%8D%E3%82%8B%E3%82%A2%E3%83%97%E3%83%AA%E3%82%92%E4%BD%BF%E3%81%A3%E3%81%A6%E3%81%BF%E3%81%9F%E3%80%82%E6%8E%A1%E7%94%A8%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%AEURL%E3%82%92%E8%B2%BC%E3%82%8B%E3%81%A8%E8%87%AA%E5%8B%95%E3%81%A7%E8%AA%AD%E3%81%BF%E5%8F%96%E3%81%A3%E3%81%A6%E6%83%B3%E5%AE%9A%E5%B9%B4%E5%8F%8E%E3%83%BB%E5%AE%9F%E8%B3%AA%E6%99%82%E7%B5%A6%E3%81%BE%E3%81%A7%E5%87%BA%E3%82%8B%E3%80%82&url=https%3A%2F%2Fmisonikomiudonn.github.io%2Fshuukatu%2F">Xでシェア</a>
+        <a class="btn" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fmisonikomiudonn.github.io%2Fshuukatu%2F">LINEで送る</a>
+        <button type="button" class="btn" id="copy-link-btn">リンクをコピー</button>
+      </p>
       <span class="demo-note">公開版：採用ページの自動読み取り・比較・重み付けを使えます</span>
     </div>
     <div class="hero-stats">
@@ -1797,6 +1808,14 @@ function saveShareImage(){
 }
 document.addEventListener("click",function(e){
   if(e.target&&e.target.id==="share-img-btn") saveShareImage();
+  if(e.target&&e.target.id==="copy-link-btn"){
+    var url="https://misonikomiudonn.github.io/shuukatu/";
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){notice("リンクをコピーしました。");},
+        function(){notice(url);});
+    }else notice(url);
+    trackEvent("link-copied");
+  }
 });
 
 /* ---------- イベント ---------- */
